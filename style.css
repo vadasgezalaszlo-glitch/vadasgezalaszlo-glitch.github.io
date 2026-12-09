@@ -224,3 +224,8 @@ h2,.card h3,.titlebar .t,.insta .im,.drop,.kicker{
 .status span,.tray,.card .info,.credits dt,.credits dd,.note,.meta,.facts li{font-size:1rem;font-weight:600}
 .lead,.paper p:not(.lead){font-weight:600}
 .menubar .m{font-weight:600}
+
+/* SHOWREEL és GET IN TOUCH gombok a kép bal és jobb alsó sarkában */
+.hero-body>.row{position:absolute;left:14px;right:14px;bottom:12px;margin:0;gap:10px;
+  justify-content:space-between;align-items:flex-end;flex-wrap:nowrap;pointer-events:none}
+.hero-body>.row .btn{pointer-events:auto}
