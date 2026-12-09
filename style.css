@@ -181,3 +181,20 @@ h2{font-family:var(--disp);font-weight:400;font-size:clamp(2rem,6vw,3.4rem);line
 .credits dt{font-weight:800;letter-spacing:.04em}
 .note{margin:12px 2px 2px;font-size:.85rem}
 @media(max-width:560px){.credits{grid-template-columns:1fr;gap:0}.credits dd{margin-bottom:6px}}
+
+/* INSTAGRAM gomb a felső ablak fejlécében: retro pixel art gradient */
+.menubar{align-items:center}
+.menubar a.insta{--insta-bg:
+    repeating-conic-gradient(rgba(0,0,0,.16) 0 25%,transparent 0 50%) 0 0/4px 4px,
+    linear-gradient(90deg,#fdd835 0 14%,#fb8c1f 14% 30%,#f4511e 30% 44%,#d62976 44% 60%,#a02fbf 60% 78%,#4f5bd5 78% 100%);
+  margin:3px 8px 3px auto;display:inline-flex;align-items:center;gap:7px;padding:1px 12px 1px 8px;
+  background:var(--insta-bg);image-rendering:pixelated;
+  box-shadow:0 -2px 0 #0a0a0a,0 2px 0 #0a0a0a,-2px 0 0 #0a0a0a,2px 0 0 #0a0a0a,
+    inset 2px 2px 0 rgba(255,255,255,.5),inset -2px -2px 0 rgba(0,0,0,.35)}
+.menubar a.insta:hover{background:var(--insta-bg);color:inherit;filter:brightness(1.15) saturate(1.1)}
+.menubar a.insta:active{transform:translate(1px,1px)}
+.insta .ig{filter:drop-shadow(1px 1px 0 #000);flex:none}
+.insta .im{font-family:var(--disp);font-size:1.15rem;line-height:1.2;letter-spacing:.04em;
+  background-image:var(--chrome-lt);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(1px 0 0 #000) drop-shadow(-1px 0 0 #000) drop-shadow(0 1px 0 #000) drop-shadow(0 -1px 0 #000)}
+@media(max-width:420px){.insta .im{font-size:1rem}.menubar a{padding:2px 6px}}
