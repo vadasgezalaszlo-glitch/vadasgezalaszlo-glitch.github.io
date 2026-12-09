@@ -123,6 +123,21 @@
   function fmt(t){ t = Math.max(0, Math.floor(t || 0)); return Math.floor(t / 60) + ':' + ('0' + t % 60).slice(-2); }
   function stopPlayer(){ clearInterval(tick); tick = null; if(player && player.destroy){ try{ player.destroy(); }catch(e){} } player = null; }
 
+  // teljes képernyő: valódi fullscreen, ahol a böngésző engedi; iPhone-on kitölti a képernyőt (álteljes képernyő)
+  function fsEl(){ return document.fullscreenElement || document.webkitFullscreenElement; }
+  function toggleFS(){
+    var box = inner.querySelector('.vbox'); if(!box) return;
+    if(fsEl()){ (document.exitFullscreen || document.webkitExitFullscreen).call(document); return; }
+    if(box.classList.contains('fakefs')){ box.classList.remove('fakefs'); document.documentElement.classList.remove('fakefs-on'); return; }
+    var req = box.requestFullscreen || box.webkitRequestFullscreen;
+    if(req){ try{ var r = req.call(box); if(r && r.catch) r.catch(fake); return; }catch(e){} }
+    fake();
+    function fake(){ box.classList.add('fakefs'); document.documentElement.classList.add('fakefs-on'); }
+  }
+  var maxBtn = modal.querySelector('.titlebar .btns i:nth-child(2)');       // a munka ablakának □ gombja
+  if(maxBtn){ maxBtn.setAttribute('role', 'button'); maxBtn.setAttribute('aria-label', 'Fullscreen'); maxBtn.style.cursor = 'pointer';
+    maxBtn.addEventListener('click', function(e){ e.stopPropagation(); toggleFS(); }); }
+
   function mountPlayer(id){
     var fr = inner.querySelector('.frame'), bar = inner.querySelector('.vbar');
     var bPlay = bar.querySelector('.vplay'), bMute = bar.querySelector('.vmute'), bFull = bar.querySelector('.vfull');
@@ -160,13 +175,7 @@
     vol.addEventListener('input', function(){ if(!player) return; player.setVolume(+vol.value); if(+vol.value > 0) player.unMute(); upd(); });
     seek.addEventListener('input', function(){ dragging = true; upd(); });
     seek.addEventListener('change', function(){ dragging = false; if(player) player.seekTo(+seek.value, true); setTimeout(upd, 120); });
-    bFull.addEventListener('click', function(){
-      var box = inner.querySelector('.vbox');
-      if(document.fullscreenElement) document.exitFullscreen();
-      else if(box.requestFullscreen) box.requestFullscreen();
-      else if(box.webkitRequestFullscreen) box.webkitRequestFullscreen();
-      else { var f = fr.querySelector('iframe'); if(f && f.webkitEnterFullscreen) f.webkitEnterFullscreen(); }
-    });
+    bFull.addEventListener('click', toggleFS);
     shield.addEventListener('dblclick', function(){ bFull.click(); });
   }
 
@@ -200,10 +209,14 @@
     setTimeout(function(){ mw.classList.remove('gift-pop'); }, 2100);
     inner.insertAdjacentHTML('afterbegin', '<div class="gift">✂ 4 CUTS! HERE’S A RANDOM WORK FOR YOU</div>');
   };
-  function close(){ stopPlayer(); modal.hidden = true; inner.innerHTML = ''; document.body.style.overflow = ''; }
+  function close(){ stopPlayer(); document.documentElement.classList.remove('fakefs-on'); modal.hidden = true; inner.innerHTML = ''; document.body.style.overflow = ''; }
   document.getElementById('close').addEventListener('click', close);
   modal.addEventListener('click', function(e){ if(e.target === modal) close(); });
-  document.addEventListener('keydown', function(e){ if(e.key === 'Escape') close(); });
+  document.addEventListener('keydown', function(e){
+    if(e.key !== 'Escape') return;
+    var fb = inner.querySelector('.vbox.fakefs'); if(fb){ toggleFS(); return; }   // előbb az álteljes képernyőből lép ki
+    close();
+  });
 
   render('All');
 })();
@@ -338,8 +351,8 @@
         if(p < 1) requestAnimationFrame(step); else { cur = nx; busy = false; }
       })(t0);
     }
-    // asztalin videórészletek (clips/), telefonon / adatspórolásnál / kevesebb mozgásnál maradnak a stillek
-    var useVideo = !calm && window.matchMedia('(min-width:768px) and (pointer:fine)').matches && window.GV_CLIPS && window.GV_CLIPS.length > 1;
+    // videórészletek (clips/); adatspórolásnál / kevesebb mozgásnál maradnak a stillek
+    var useVideo = !calm && window.GV_CLIPS && window.GV_CLIPS.length > 1;
     if(useVideo) videoShow(); else if(!calm) setInterval(next, 3000);
 
     function videoShow(){
@@ -363,7 +376,8 @@
       }
       var pos = 0, vids = [mk(), mk()], a = 0, onScreen = true, started = false, swapAt = 0, trans = null, HOLD = 7000;
       function mk(){ var v = document.createElement('video'); v.muted = true; v.playsInline = true; v.loop = true; v.preload = 'auto';
-        v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); return v; }
+        v.setAttribute('muted', ''); v.setAttribute('playsinline', '');
+        v.className = 'srcvid'; v.setAttribute('aria-hidden', 'true'); show.appendChild(v); return v; }
       function load(v){ v.src = 'clips/' + list[pos % list.length] + '.mp4'; pos++; v.load(); }
       function vcover(v){
         var vw = v.videoWidth, vh = v.videoHeight; if(!vw) return false;

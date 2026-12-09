@@ -318,3 +318,12 @@ h1{letter-spacing:.07em}
 /* a név 25%-kal kisebb, a felirattal együtt kicsit lejjebb (asztalin) */
 h1{font-size:clamp(2.35rem,9vw,6.3rem)}
 @media (min-width:768px){.hero-body>.kicker,.hero-body>h1{transform:translateY(clamp(60px,16vh,160px))}}
+
+/* háttérvideók forrása: a DOM-ban van (iOS miatt), de nem látszik */
+.bgshow video.srcvid{position:absolute;width:2px;height:2px;opacity:0;pointer-events:none;left:0;top:0}
+/* álteljes képernyő (iPhone): a lejátszó kitölti a képernyőt */
+.vbox.fakefs{position:fixed;inset:0;z-index:200;background:#000;display:flex;flex-direction:column;justify-content:center;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.vbox.fakefs .vframe{border:0;width:100%;max-height:calc(100% - 52px);aspect-ratio:16/9;margin:auto 0}
+.vbox.fakefs .vbar{background:var(--gray);padding:6px 8px}
+html.fakefs-on,html.fakefs-on body{overflow:hidden}
+.modal-win .titlebar .btns i:nth-child(2){cursor:pointer}
