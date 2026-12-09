@@ -203,3 +203,24 @@ h2{font-family:var(--disp);font-weight:400;font-size:clamp(2rem,6vw,3.4rem);line
 .hero-body{min-height:clamp(380px,62vh,560px);align-content:center}
 h1{font-size:clamp(2.6rem,10vw,7rem);line-height:1.1}
 h1 span{display:inline-block}
+
+/* SZÖVEG: fehér, fekete pixeles kerettel. Csak a "GÉZA VADAS" marad króm gradient. */
+.m,.kicker,.sub,.status span,.tray,.card .info,.facts li,.lead,.paper p:not(.lead),.meta,.drop,
+h2,.card h3,.titlebar .t,.credits dt,.credits dd,.note,.insta .im,.menubar a:hover .m{
+  background:none!important;background-image:none!important;
+  -webkit-background-clip:border-box;background-clip:border-box;
+  color:#fff!important;filter:none!important;
+  /* pixel-kontúr: 4 irányú 1px keret + 1px árnyék */
+  text-shadow:-1px 0 0 #000,1px 0 0 #000,0 -1px 0 #000,0 1px 0 #000,1px 1px 0 #000;
+}
+.menubar a:hover .m{color:var(--acid)!important}
+/* nagy feliratok: vastagabb kontúr */
+h2,.card h3,.titlebar .t,.insta .im,.drop,.kicker{
+  text-shadow:-1px -1px 0 #000,0 -1px 0 #000,1px -1px 0 #000,-1px 0 0 #000,1px 0 0 #000,-1px 1px 0 #000,0 1px 0 #000,1px 1px 0 #000,2px 2px 0 #000;
+}
+/* kis feliratok: kicsit nagyobb, hogy a kontúr ne egye meg a betűt */
+.menubar a{font-size:1.1rem}
+.btn .m,.task .m,.filters button .m{font-size:1.05rem;font-weight:600}
+.status span,.tray,.card .info,.credits dt,.credits dd,.note,.meta,.facts li{font-size:1rem;font-weight:600}
+.lead,.paper p:not(.lead){font-weight:600}
+.menubar .m{font-weight:600}
