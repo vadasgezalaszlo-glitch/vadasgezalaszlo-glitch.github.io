@@ -260,3 +260,6 @@ h1 .namefx{position:absolute;image-rendering:pixelated;pointer-events:none;max-w
 .card{background:var(--cb,var(--gray));border-color:var(--chi,var(--hi)) var(--cdk,var(--dk)) var(--cdk,var(--dk)) var(--chi,var(--hi));
   box-shadow:inset -1px -1px 0 rgba(0,0,0,.35),inset 1px 1px 0 rgba(255,255,255,.18)}
 .card:hover{background:var(--cb,#d4d0c8);filter:brightness(1.12)}
+
+/* NÉVFELIRAT kb. 20%-kal nagyobb */
+h1{font-size:clamp(3.1rem,12vw,8.4rem)}

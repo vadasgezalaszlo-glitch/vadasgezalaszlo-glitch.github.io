@@ -56,6 +56,7 @@
     ['#4a7647', '#557f50', '#3d6240'],   // zöld
     ['#664887', '#71519a', '#553a72']    // lila
   ];
+  window.GV_FAM = FAM;
   function mix(hex, t){ // t>0 világosít, t<0 sötétít
     var r = parseInt(hex.substr(1, 2), 16), g = parseInt(hex.substr(3, 2), 16), b = parseInt(hex.substr(5, 2), 16), to = t > 0 ? 255 : 0, k = Math.abs(t);
     return 'rgb(' + Math.round(r + (to - r) * k) + ',' + Math.round(g + (to - g) * k) + ',' + Math.round(b + (to - b) * k) + ')';
@@ -432,14 +433,24 @@
   if(!sp || !document.createElement('canvas').getContext) return;
   var cv = document.createElement('canvas'); cv.className = 'namefx'; cv.setAttribute('aria-hidden', 'true'); h.appendChild(cv);
   // króm sávok fentről lefelé; a 4. és 5. sor között éles "horizont"
-  var PAL = ['#ffffff', '#eef3f8', '#d6e0ea', '#aebccb', '#7f8e9c', '#2b3640', '#56697b', '#8ea1b3', '#c6d3df', '#f4f8fb'], HORIZON = 5;
-  var RGB = PAL.map(function(c){ return [parseInt(c.substr(1, 2), 16), parseInt(c.substr(3, 2), 16), parseInt(c.substr(5, 2), 16)]; });
+  // króm sávok fentről lefelé, a munkakártyák színcsaládjainak egyikével árnyalva (minden betöltéskor más);
+  // a 4. és 5. sáv között éles "horizont"
+  var FAMS = window.GV_FAM || [['#8e3a3a'], ['#36598f'], ['#ab6229'], ['#4a7647'], ['#664887']];
+  var fam = FAMS[Math.floor(Math.random() * FAMS.length)], base = fam[Math.floor(Math.random() * fam.length)];
+  var LUM = [1, .93, .84, .7, .52, .16, .34, .55, .76, .95], HORIZON = 5;
+  function hx(h){ return [parseInt(h.substr(1, 2), 16), parseInt(h.substr(3, 2), 16), parseInt(h.substr(5, 2), 16)]; }
+  var B = hx(base);
+  var RGB = LUM.map(function(l){                      // sötét → szín → (nem teljesen) fehér
+    if(l <= .5){ var k = l / .5; return [B[0] * k, B[1] * k, B[2] * k].map(Math.round); }
+    var t = (l - .5) / .5 * .82; return [B[0] + (255 - B[0]) * t, B[1] + (255 - B[1]) * t, B[2] + (255 - B[2]) * t].map(Math.round);
+  });
+  var PAL = RGB;
   var BAYER = [[0, 2], [3, 1]], P = 3;
 
   function draw(){
     var cs = getComputedStyle(sp), fpx = parseFloat(cs.fontSize), w0 = sp.offsetWidth, h0 = sp.offsetHeight;
     if(!w0 || !h0) return;
-    var S = Math.max(2, Math.round(fpx / 26)), w = Math.ceil(w0 / S) + P * 2, hh = Math.ceil(h0 / S) + P * 2;
+    var S = Math.max(2, Math.round(fpx / 32.5)), w = Math.ceil(w0 / S) + P * 2, hh = Math.ceil(h0 / S) + P * 2;
     var m = document.createElement('canvas'); m.width = w; m.height = hh; var c = m.getContext('2d');
     c.font = (fpx / S) + 'px ' + cs.fontFamily; c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.fillStyle = '#000';
     var txt = sp.textContent.trim(), asc = c.measureText('H').actualBoundingBoxAscent || fpx / S * .7, tw = c.measureText(txt).width;
