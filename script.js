@@ -345,6 +345,8 @@
 
   // ---- számláló a kép jobb felső sarkában
   var hud = document.createElement('div'); hud.className = 'hud'; hud.setAttribute('aria-hidden', 'true'); body.appendChild(hud);
+  var hint = document.createElement('div'); hint.className = 'hud hint'; hint.setAttribute('aria-hidden', 'true');
+  hint.textContent = 'CUT WITH THE SWORD TO WIN!'; body.appendChild(hint);   // bal felső sarok, a számlálóval együtt jelenik meg
   function hudText(){ hud.textContent = '✂ CUTS ' + (cuts % 4) + '/4'; }
   hudText();
 
@@ -401,7 +403,7 @@
       items.push({ kind: 'item', key: key, img: sp.c, sp: sp, R: Math.round(sp.h / 2) + 1, half: Math.round(sp.h / 2) + 1, flat: [0],
         x: 16 + Math.random() * (W - 32), y: -sp.h, vx: (Math.random() - .5) * 1.4, vy: 0, ang: (Math.random() - .5) * .8,
         va: (Math.random() - .5) * .14, rest: false, done: false, ttl: 9000 });
-      hud.classList.add('on'); kick();
+      hud.classList.add('on'); hint.classList.add('on'); kick();
     }
     setTimeout(spawn, 6000 + Math.random() * 6000);
   }
@@ -426,7 +428,7 @@
           va: s * (.12 + Math.random() * .1), age: 0, life: 60 });
       });
       burst(o.x, o.y, 26, 3.6);
-      cuts++; hudText(); hud.classList.add('on', 'pop'); setTimeout(function(){ hud.classList.remove('pop'); }, 300);
+      cuts++; hudText(); hint.classList.add('on'); hud.classList.add('on', 'pop'); setTimeout(function(){ hud.classList.remove('pop'); }, 300);
       if(cuts % 4 === 0) setTimeout(function(){ burst(W / 2, H / 2, 60, 5); kick(); if(window.GV_GIFT) window.GV_GIFT(); }, 650);
     }
   }

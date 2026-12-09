@@ -285,3 +285,7 @@ h1{letter-spacing:.07em}
 @keyframes giftgrow{from{transform:scale(.2)}to{transform:scale(1)}}
 @keyframes giftcolor{0%{background:#8e3a3a}20%{background:#36598f}40%{background:#ab6229}60%{background:#4a7647}80%{background:#664887}}
 @keyframes gifttitle{0%{background:#36598f}20%{background:#ab6229}40%{background:#4a7647}60%{background:#664887}80%{background:#8e3a3a}}
+
+/* "CUT WITH THE SWORD TO WIN!" a bal felső sarokban, ugyanúgy, mint a számláló */
+.hero-body>.hud.hint{right:auto;left:14px}
+@media (max-width:560px){.hero-body>.hud{font-size:.85rem}.hero-body>.hud:not(.hint){top:32px}}
