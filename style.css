@@ -289,3 +289,28 @@ h1{letter-spacing:.07em}
 /* "CUT WITH THE SWORD TO WIN!" a bal felső sarokban, ugyanúgy, mint a számláló */
 .hero-body>.hud.hint{right:auto;left:14px}
 @media (max-width:560px){.hero-body>.hud{font-size:.85rem}.hero-body>.hud:not(.hint){top:32px}}
+
+/* SAJÁT LEJÁTSZÓ: YouTube vezérlők nélkül, Win98 vezérlősáv alatta */
+.vframe{position:relative;overflow:hidden}
+.vframe iframe,.vframe .vslot{position:absolute;inset:0;width:100%;height:100%;border:0}
+.vshield{position:absolute;inset:0;z-index:2;cursor:pointer;background:transparent}
+.vframe.paused .vshield{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 11' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h2v1h2v1h2v1h2v1h1v3H8v1H6v1H4v1H2v1H0z'/%3E%3Cpath fill='%23fff' d='M1 1h1v1h2v1h2v1h2v3H6v1H4v1H2v1H1z'/%3E%3C/svg%3E") center/clamp(40px,9%,72px) no-repeat,linear-gradient(rgba(0,0,0,.3),rgba(0,0,0,.3)),var(--thumb) center/cover no-repeat,#000}
+.vbar{display:flex;align-items:center;gap:8px;padding:6px 2px 2px;flex-wrap:wrap}
+.vbar .btn{padding:4px 10px 3px;font-size:.85rem;min-width:38px;line-height:1.2}
+.vbar .btn:active{padding:5px 9px 2px 11px}
+.vtime{font-family:var(--body);font-weight:600;font-size:.9rem;min-width:88px;text-align:center;color:#000}
+.vbar input[type=range]{-webkit-appearance:none;appearance:none;height:16px;background:transparent;cursor:pointer;margin:0}
+.vseek{flex:1 1 180px}
+.vvol{width:80px}
+.vbar input[type=range]::-webkit-slider-runnable-track{height:8px;border:2px solid;border-color:var(--lo) var(--hi) var(--hi) var(--lo);
+  background:linear-gradient(90deg,var(--acid) var(--p,0%),#fff var(--p,0%))}
+.vvol::-webkit-slider-runnable-track{background:#fff!important}
+.vbar input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:11px;height:18px;margin-top:-7px;background:var(--gray);
+  border:2px solid;border-color:var(--hi) var(--dk) var(--dk) var(--hi);box-shadow:inset -1px -1px 0 var(--lo)}
+.vbar input[type=range]::-moz-range-track{height:8px;background:#fff;border:2px solid;border-color:var(--lo) var(--hi) var(--hi) var(--lo)}
+.vbar input[type=range]::-moz-range-progress{height:8px;background:var(--acid)}
+.vbar input[type=range]::-moz-range-thumb{width:9px;height:16px;border-radius:0;background:var(--gray);border:2px solid;border-color:var(--hi) var(--dk) var(--dk) var(--hi)}
+.vbox:fullscreen{background:#000;display:flex;flex-direction:column;justify-content:center}
+.vbox:fullscreen .vframe{aspect-ratio:auto;flex:1;border:0}
+.vbox:fullscreen .vbar{background:var(--gray);padding:6px 8px}
+@media (max-width:560px){.vvol{display:none}.vtime{min-width:0}}

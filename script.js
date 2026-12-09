@@ -108,13 +108,88 @@
     return h;
   }
 
+  // ---- saját, Win98-stílusú lejátszó a YouTube vezérlői helyett (YouTube IFrame API)
+  var ytReady = null, player = null, tick = null;
+  function loadYT(){
+    if(!ytReady) ytReady = new Promise(function(res){
+      if(window.YT && window.YT.Player) return res();
+      var prev = window.onYouTubeIframeAPIReady;
+      window.onYouTubeIframeAPIReady = function(){ if(prev) prev(); res(); };
+      var sc = document.createElement('script'); sc.src = 'https://www.youtube.com/iframe_api'; document.head.appendChild(sc);
+    });
+    return ytReady;
+  }
+  function ytId(u){ var m = /embed\/([\w-]{11})/.exec(u || '') || /[?&]v=([\w-]{11})/.exec(u || '') || /youtu\.be\/([\w-]{11})/.exec(u || ''); return m && m[1]; }
+  function fmt(t){ t = Math.max(0, Math.floor(t || 0)); return Math.floor(t / 60) + ':' + ('0' + t % 60).slice(-2); }
+  function stopPlayer(){ clearInterval(tick); tick = null; if(player && player.destroy){ try{ player.destroy(); }catch(e){} } player = null; }
+
+  function mountPlayer(id){
+    var fr = inner.querySelector('.frame'), bar = inner.querySelector('.vbar');
+    var bPlay = bar.querySelector('.vplay'), bMute = bar.querySelector('.vmute'), bFull = bar.querySelector('.vfull');
+    var seek = bar.querySelector('.vseek'), vol = bar.querySelector('.vvol'), tm = bar.querySelector('.vtime'), shield = fr.querySelector('.vshield');
+    var dragging = false;
+    loadYT().then(function(){
+      if(!inner.contains(fr)) return;                                   // közben bezárták
+      player = new YT.Player(fr.querySelector('.vslot'), {
+        videoId: id, host: 'https://www.youtube-nocookie.com',
+        playerVars: { autoplay: 1, controls: 0, rel: 0, playsinline: 1, modestbranding: 1, iv_load_policy: 3, disablekb: 1, fs: 0, cc_load_policy: 0, origin: location.origin },
+        events: {
+          onReady: function(){ vol.value = player.getVolume(); noCC(); player.playVideo(); upd(); },
+          onStateChange: function(e){ if(e.data === 1) noCC(); upd(); }
+        }
+      });
+      tick = setInterval(upd, 250);
+    });
+    function noCC(){ try{ player.unloadModule('captions'); player.unloadModule('cc'); }catch(e){} }   // a felirat ne kapcsoljon be magától
+    function playing(){ return player && player.getPlayerState && player.getPlayerState() === 1; }
+    function upd(){
+      if(!player || !player.getDuration) return;
+      var d = player.getDuration() || 0, c = player.getCurrentTime() || 0;
+      bPlay.textContent = playing() ? '❚❚' : '▶';
+      bMute.textContent = player.isMuted() ? 'MUTED' : 'SOUND';
+      if(!dragging){ seek.max = d || 1; seek.value = c; }
+      seek.style.setProperty('--p', (d ? (seek.value / d) * 100 : 0) + '%');
+      tm.textContent = fmt(dragging ? seek.value : c) + ' / ' + fmt(d);
+      var st = player.getPlayerState ? player.getPlayerState() : -1;
+      fr.classList.toggle('paused', st !== 1 && st !== 3);           // szünetnél / elején / végén a borítókép takarja a YouTube feliratait
+    }
+    function toggle(){ if(!player || !player.playVideo) return; if(playing()) player.pauseVideo(); else player.playVideo(); setTimeout(upd, 60); }
+    shield.addEventListener('click', toggle);
+    bPlay.addEventListener('click', toggle);
+    bMute.addEventListener('click', function(){ if(!player) return; if(player.isMuted()) player.unMute(); else player.mute(); setTimeout(upd, 60); });
+    vol.addEventListener('input', function(){ if(!player) return; player.setVolume(+vol.value); if(+vol.value > 0) player.unMute(); upd(); });
+    seek.addEventListener('input', function(){ dragging = true; upd(); });
+    seek.addEventListener('change', function(){ dragging = false; if(player) player.seekTo(+seek.value, true); setTimeout(upd, 120); });
+    bFull.addEventListener('click', function(){
+      var box = inner.querySelector('.vbox');
+      if(document.fullscreenElement) document.exitFullscreen();
+      else if(box.requestFullscreen) box.requestFullscreen();
+      else if(box.webkitRequestFullscreen) box.webkitRequestFullscreen();
+      else { var f = fr.querySelector('iframe'); if(f && f.webkitEnterFullscreen) f.webkitEnterFullscreen(); }
+    });
+    shield.addEventListener('dblclick', function(){ bFull.click(); });
+  }
+
   function open(w){
-    var body = w.video
-      ? '<iframe src="'+esc(w.video)+'" title="'+esc(w.title)+'" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>'
-      : 'VIDEO COMING SOON';
+    stopPlayer();
+    var id = ytId(w.video), html;
+    if(id){
+      html = '<div class="vbox"><div class="frame vframe paused"><div class="vslot"></div><div class="vshield" title="Play / Pause" style="--thumb:url(https://i.ytimg.com/vi/'+id+'/maxresdefault.jpg),url(https://i.ytimg.com/vi/'+id+'/hqdefault.jpg)"></div></div>' +
+        '<div class="vbar"><button class="btn vplay" type="button" aria-label="Play / Pause">▶</button>' +
+        '<input class="vseek" type="range" min="0" max="1" step="0.1" value="0" aria-label="Seek">' +
+        '<span class="vtime">0:00 / 0:00</span>' +
+        '<button class="btn vmute" type="button" aria-label="Mute">SOUND</button>' +
+        '<input class="vvol" type="range" min="0" max="100" value="100" aria-label="Volume">' +
+        '<button class="btn vfull" type="button" aria-label="Fullscreen">⛶</button></div></div>';
+    } else {
+      html = '<div class="frame">' + (w.video
+        ? '<iframe src="'+esc(w.video)+'" title="'+esc(w.title)+'" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>'
+        : 'VIDEO COMING SOON') + '</div>';
+    }
     mtitle.textContent = '▶ ' + w.title;
-    inner.innerHTML = '<div class="frame">'+body+'</div><div class="meta">'+esc(w.role)+(w.year ? ' · '+esc(w.year) : '')+'</div>'+credits(w);
+    inner.innerHTML = html + '<div class="meta">'+esc(w.role)+(w.year ? ' · '+esc(w.year) : '')+'</div>'+credits(w);
     modal.hidden = false; document.body.style.overflow = 'hidden';
+    if(id) mountPlayer(id);
   }
   // kardos játék ajándéka: véletlen munka
   window.GV_GIFT = function(){
@@ -125,7 +200,7 @@
     setTimeout(function(){ mw.classList.remove('gift-pop'); }, 2100);
     inner.insertAdjacentHTML('afterbegin', '<div class="gift">✂ 4 CUTS! HERE’S A RANDOM WORK FOR YOU</div>');
   };
-  function close(){ modal.hidden = true; inner.innerHTML = ''; document.body.style.overflow = ''; }
+  function close(){ stopPlayer(); modal.hidden = true; inner.innerHTML = ''; document.body.style.overflow = ''; }
   document.getElementById('close').addEventListener('click', close);
   modal.addEventListener('click', function(e){ if(e.target === modal) close(); });
   document.addEventListener('keydown', function(e){ if(e.key === 'Escape') close(); });
