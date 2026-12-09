@@ -172,9 +172,10 @@
 (function(){
   var show = document.getElementById('bgshow');
   if(show){
-    var files = ['008','y01','015','y02','019','y03','025','y04','027','y05','029','y06','036','y07','042','044','052'];
+    var files = ['015','016','019','020','022','024','025','026','027','033','037','052','y02','y04','y07'];
     var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
                (navigator.connection && navigator.connection.saveData);
+    for(var k = files.length - 1; k > 0; k--){ var j = Math.floor(Math.random() * (k + 1)), tmp = files[k]; files[k] = files[j]; files[j] = tmp; } // shuffle
     var cv = document.createElement('canvas'), ctx = cv.getContext('2d'), off = document.createElement('canvas'), octx = off.getContext('2d');
     show.appendChild(cv);
     var imgs = files.map(function(n){ var im = new Image(); im.src = 'stills/' + (n.charAt(0) === 'y' ? '' : 's') + n + '.jpg'; return im; });
