@@ -236,7 +236,7 @@
 (function(){
   var body = document.querySelector('#hero .hero-body');
   if(!body) return;
-  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches || window.matchMedia('(pointer: coarse)').matches) return;
+  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
   var S = 3;                                   // egy "pixel" = 3 képernyőpixel
   var cv = document.createElement('canvas'); cv.className = 'fx'; cv.setAttribute('aria-hidden', 'true');
@@ -343,10 +343,22 @@
   function kick(){ if(!running){ running = true; requestAnimationFrame(frame); } }
 
   function onLink(e){ return e.target.closest && e.target.closest('a,button'); }
-  body.addEventListener('pointermove', function(e){
-    if(e.pointerType && e.pointerType !== 'mouse') return;
+  function track(e){                                                  // egér: a hegy a kurzoron; érintés: kicsit az ujj fölött, hogy látsszon
     var r = body.getBoundingClientRect();
     mx = Math.floor((e.clientX - r.left) / S); my = Math.floor((e.clientY - r.top) / S);
+    if(e.pointerType === 'touch'){ mx -= 3; my -= 14; }
+  }
+  function release(){                                                 // elhagytad a játékteret / felemelted az ujjad: a kard leesik
+    if(inside){
+      fall = { x: Math.max(7, Math.min(W - 7, mx + 9)), y: Math.max(7, Math.min(H - 7, my + 9)),
+               vx: Math.max(-4, Math.min(4, pvx * .4)), vy: Math.max(-5, Math.min(2, pvy * .3)),
+               ang: 0, va: (pvx >= 0 ? 1 : -1) * (.08 + Math.random() * .12), rest: false, done: false, ground: H - 2 };
+    }
+    inside = false; lastX = lastY = null; body.classList.remove('sword'); if(trail.length) trail[trail.length - 1].brk = true;
+    kick();
+  }
+  body.addEventListener('pointermove', function(e){
+    track(e);
     inside = !onLink(e);
     if(inside && fall){ burst(fall.x, fall.y, 14, 2.6); fall = null; }       // újra felvetted a kardot
     if(lastX != null){ pvx = mx - lastX; pvy = my - lastY; }
@@ -363,17 +375,14 @@
     } else { lastX = lastY = null; if(trail.length) trail[trail.length - 1].brk = true; }
     kick();
   });
-  body.addEventListener('pointerleave', function(){
-    if(inside){                                                       // elhagytad a játékteret: a kard leesik
-      fall = { x: Math.max(7, Math.min(W - 7, mx + 9)), y: Math.max(7, Math.min(H - 7, my + 9)),
-               vx: Math.max(-4, Math.min(4, pvx * .4)), vy: Math.max(-5, Math.min(2, pvy * .3)),
-               ang: 0, va: (pvx >= 0 ? 1 : -1) * (.08 + Math.random() * .12), rest: false, done: false, ground: H - 2 };
-    }
-    inside = false; lastX = lastY = null; body.classList.remove('sword'); if(trail.length) trail[trail.length - 1].brk = true;
-    kick();
-  });
-  body.addEventListener('pointerdown', function(e){                    // kattintás: nagy vágás + szikraeső
-    if(onLink(e) || (e.pointerType && e.pointerType !== 'mouse')) return;
+  body.addEventListener('pointerleave', release);
+  body.addEventListener('pointerup', function(e){ if(e.pointerType === 'touch') release(); });
+  body.addEventListener('pointercancel', release);
+  body.addEventListener('pointerdown', function(e){                    // kattintás / érintés: nagy vágás + szikraeső
+    if(onLink(e)) return;
+    track(e);
+    if(e.pointerType === 'touch'){ inside = true; lastX = mx; lastY = my; pvx = pvy = 0; body.classList.add('sword');
+      if(fall){ burst(fall.x, fall.y, 14, 2.6); fall = null; } }
     var now = performance.now(), len = 14;
     for(var q = 0; q <= len; q++) trail.push({ x: mx - 7 + q, y: my - 7 + q, t: now + q * 8, brk: q === 0 });
     burst(mx, my, 22, 3.4); kick();

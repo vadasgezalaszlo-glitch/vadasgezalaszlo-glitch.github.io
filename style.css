@@ -252,3 +252,6 @@ h2,.card h3,.titlebar .t,.insta .im,.start .m{letter-spacing:.06em}
 /* NÉVFELIRAT pixel art króm: a vászon veszi át a szöveg helyét */
 h1.px span{color:transparent;-webkit-text-fill-color:transparent;background:none;filter:none;animation:none;text-shadow:none}
 h1 .namefx{position:absolute;image-rendering:pixelated;pointer-events:none;max-width:none}
+
+/* érintésnél a nyitókép a kardos játéké: nem görgeti az oldalt, nem jelöl ki szöveget */
+@media (pointer:coarse){.hero-body{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}}
