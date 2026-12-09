@@ -238,11 +238,5 @@ window.WORKS = [
       ["Guitar, Vox", "Vértesi Ferenc"],
       ["Bass", "Csernovszky Márton"]
     ],
-    note: "Based on ‘Álom-álom’ by Buda Folk Band. Made with the support of the Hangfogalaló programme." },
-  { title: "First Project Title", year: 2025, role: "Director, DoP", category: "Commercials",       video: "", image: "", c1: "#3a2a1c", c2: "#0f0e0d" },
-  { title: "Second Project",      year: 2025, role: "DoP",           category: "Personal",  video: "", image: "", c1: "#1c2f3a", c2: "#0c0f11" },
-  { title: "Third Project",       year: 2024, role: "Director",      category: "Music Videos",       video: "", image: "", c1: "#3a1c26", c2: "#110c0e" },
-  { title: "Fourth Project",      year: 2024, role: "DoP",           category: "Commercials",  video: "", image: "", c1: "#26331c", c2: "#0e100c" },
-  { title: "Fifth Project",       year: 2023, role: "Director, DoP", category: "Personal",       video: "", image: "", c1: "#2c2a3d", c2: "#0d0d11" },
-  { title: "Sixth Project",       year: 2023, role: "DoP",           category: "Music Videos",  video: "", image: "", c1: "#3d352a", c2: "#100f0d" }
+    note: "Based on ‘Álom-álom’ by Buda Folk Band. Made with the support of the Hangfogalaló programme." }
 ];

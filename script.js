@@ -36,8 +36,10 @@
     count.textContent = n + (n === 1 ? ' ITEM' : ' ITEMS');
   }
 
-  var cats = ['All'].concat(window.CATEGORIES || []);
-  works.forEach(function(w){ [].concat(w.category).forEach(function(k){ if(cats.indexOf(k) < 0) cats.push(k); }); });
+  var used = [];
+  works.forEach(function(w){ [].concat(w.category).forEach(function(k){ if(used.indexOf(k) < 0) used.push(k); }); });
+  var cats = ['All'];
+  (window.CATEGORIES || []).concat(used).forEach(function(k){ if(used.indexOf(k) >= 0 && cats.indexOf(k) < 0) cats.push(k); }); // csak a használt kategóriák, a megadott sorrendben
   cats.forEach(function(c,i){
     var b = document.createElement('button');
     var m = document.createElement('span'); m.className = 'm'; m.textContent = c; b.appendChild(m);
@@ -217,5 +219,99 @@
     inner.innerHTML = '<div class="frame reel-frame"><video controls autoplay playsinline preload="auto" src="video/showreel.mp4"></video></div>' +
       '<div class="meta">GÉZA VADAS – SHOWREEL</div>';
     modal.hidden = false; document.body.style.overflow = 'hidden';
+  });
+})();
+
+/* PIXEL KARD: a nyitókép fölött kard a kurzor helyén, szikrák és hasadás mozgatáskor */
+(function(){
+  var body = document.querySelector('#hero .hero-body');
+  if(!body) return;
+  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches || window.matchMedia('(pointer: coarse)').matches) return;
+
+  var S = 3;                                   // egy "pixel" = 3 képernyőpixel
+  var cv = document.createElement('canvas'); cv.className = 'fx'; cv.setAttribute('aria-hidden', 'true');
+  var g = cv.getContext('2d'); body.appendChild(cv);
+  var W = 0, H = 0;
+  function size(){ W = cv.width = Math.ceil(body.clientWidth / S); H = cv.height = Math.ceil(body.clientHeight / S); }
+  size(); window.addEventListener('resize', size);
+
+  // kard sprite: a hegye a (0,0), a penge jobbra-lefelé nyúlik, ott a markolat
+  var spr = [], i, k;
+  for(i = 0; i <= 10; i++){ spr.push([i, i, '#f4fbff']); if(i > 0) spr.push([i + 1, i, '#8fa6ba']); }
+  for(k = -3; k <= 3; k++){ spr.push([12 + k, 12 - k, '#f0c030']); spr.push([13 + k, 12 - k, '#a87c10']); }
+  spr.push([13, 13, '#7a3b1e'], [14, 14, '#7a3b1e'], [15, 15, '#7a3b1e'], [14, 15, '#52250f'], [16, 16, '#f0c030'], [17, 17, '#a87c10']);
+  function px(x, y, c, a){ g.globalAlpha = a == null ? 1 : a; g.fillStyle = c; g.fillRect(x | 0, y | 0, 1, 1); }
+  function drawSword(x, y){
+    var n, dx, dy, s;
+    for(n = 0; n < spr.length; n++){ s = spr[n];                       // fekete kontúr
+      for(dx = -1; dx <= 1; dx++) for(dy = -1; dy <= 1; dy++) px(x + s[0] + dx, y + s[1] + dy, '#000');
+    }
+    for(n = 0; n < spr.length; n++){ s = spr[n]; px(x + s[0], y + s[1], s[2]); }
+  }
+
+  var mx = 0, my = 0, inside = false, lastX = null, lastY = null, running = false;
+  var sparks = [], trail = [];
+  var COLORS = ['#ffffff', '#fff2a0', '#ffd23a', '#ff9a1f', '#ff5a1f'];
+
+  function line(x0, y0, x1, y1, fn){                                   // Bresenham, pixelesen
+    var dx = Math.abs(x1 - x0), dy = -Math.abs(y1 - y0), sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1, er = dx + dy, e2;
+    for(var n = 0; n < 400; n++){ fn(x0, y0); if(x0 === x1 && y0 === y1) break; e2 = 2 * er;
+      if(e2 >= dy){ er += dy; x0 += sx; } if(e2 <= dx){ er += dx; y0 += sy; } }
+  }
+  function burst(x, y, n, power){
+    for(var j = 0; j < n; j++) sparks.push({ x: x, y: y, vx: (Math.random() - .5) * power, vy: -Math.random() * power * .8 - .2,
+      life: 16 + Math.random() * 22, age: 0, c: COLORS[(Math.random() * COLORS.length) | 0] });
+  }
+  function frame(now){
+    g.clearRect(0, 0, W, H);
+    var n, p, t, a;
+    // hasadás: a kard útja, törött, vékony fehér repedés sötét széllel; gyorsan elhalványul
+    for(n = 1; n < trail.length; n++){
+      t = trail[n]; p = trail[n - 1]; a = 1 - (now - t.t) / 520;
+      if(a <= 0 || t.brk) continue;
+      (function(t, p, a){ line(p.x, p.y, t.x, t.y, function(x, y){
+        px(x + 1, y + 1, '#1a0f08', a * .9); px(x, y, a > .45 ? '#fff' : '#ffd58a', a);
+      }); })(t, p, a);
+    }
+    while(trail.length && now - trail[0].t > 520) trail.shift();
+    // szikrák
+    for(n = sparks.length - 1; n >= 0; n--){
+      p = sparks[n]; p.age++; p.vy += .09; p.x += p.vx; p.y += p.vy;
+      if(p.age > p.life){ sparks.splice(n, 1); continue; }
+      a = 1 - p.age / p.life; px(p.x, p.y, p.c, a); px(p.x + 1, p.y, p.c, a); px(p.x, p.y + 1, p.c, a); px(p.x + 1, p.y + 1, p.c, a * .7);
+    }
+    g.globalAlpha = 1;
+    if(inside) drawSword(mx, my);
+    if(inside || sparks.length || trail.length) requestAnimationFrame(frame); else running = false;
+  }
+  function kick(){ if(!running){ running = true; requestAnimationFrame(frame); } }
+
+  function onLink(e){ return e.target.closest && e.target.closest('a,button'); }
+  body.addEventListener('pointermove', function(e){
+    if(e.pointerType && e.pointerType !== 'mouse') return;
+    var r = body.getBoundingClientRect();
+    mx = Math.floor((e.clientX - r.left) / S); my = Math.floor((e.clientY - r.top) / S);
+    inside = !onLink(e);
+    body.classList.toggle('sword', inside);
+    if(inside){
+      if(lastX != null){
+        var d = Math.hypot(mx - lastX, my - lastY);
+        if(d > 2){
+          trail.push({ x: mx, y: my, t: performance.now(), brk: false });
+          burst(mx, my, Math.min(4, 1 + (d / 6 | 0)), 1.6 + Math.min(d / 8, 2));
+        }
+      }
+      lastX = mx; lastY = my;
+    } else { lastX = lastY = null; if(trail.length) trail[trail.length - 1].brk = true; }
+    kick();
+  });
+  body.addEventListener('pointerleave', function(){
+    inside = false; lastX = lastY = null; body.classList.remove('sword'); if(trail.length) trail[trail.length - 1].brk = true;
+  });
+  body.addEventListener('pointerdown', function(e){                    // kattintás: nagy vágás + szikraeső
+    if(onLink(e) || (e.pointerType && e.pointerType !== 'mouse')) return;
+    var now = performance.now(), len = 14;
+    for(var q = 0; q <= len; q++) trail.push({ x: mx - 7 + q, y: my - 7 + q, t: now + q * 8, brk: q === 0 });
+    burst(mx, my, 22, 3.4); kick();
   });
 })();

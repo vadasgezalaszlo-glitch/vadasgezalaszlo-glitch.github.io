@@ -170,7 +170,7 @@ h2{font-family:var(--disp);font-weight:400;font-size:clamp(2rem,6vw,3.4rem);line
 .hero-body::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
   background:radial-gradient(75% 65% at 50% 45%,rgba(5,8,11,.55) 0%,rgba(5,8,11,.28) 75%),
     linear-gradient(180deg,rgba(5,8,11,.35),rgba(5,8,11,.1) 40%,rgba(5,8,11,.55))}
-.hero-body>*:not(.bgvid):not(.bgshow):not(.row){position:relative;z-index:1}
+.hero-body>*:not(.bgvid):not(.bgshow):not(.row):not(.fx){position:relative;z-index:1}
 .reel-frame video{width:100%;height:100%;background:#000;display:block}
 
 /* KREDITEK a lejátszó ablakban */
@@ -239,3 +239,8 @@ h2,.card h3,.titlebar .t,.insta .im,.start .m{letter-spacing:.06em}
 /* HÁTTÉR: stillek, pixeles (blokkos) váltás fentről lefelé */
 .bgshow{position:absolute;inset:0;overflow:hidden;z-index:0;filter:blur(.8px) brightness(.72) saturate(1.05)}
 .bgshow canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+
+/* PIXEL KARD a nyitóképen */
+.hero-body>.fx{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none;image-rendering:pixelated}
+.hero-body.sword,.hero-body.sword *{cursor:none}
+.hero-body a,.hero-body button,.hero-body .btn{cursor:pointer}
