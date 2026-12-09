@@ -36,7 +36,7 @@
     count.textContent = n + (n === 1 ? ' ITEM' : ' ITEMS');
   }
 
-  var cats = ['All'];
+  var cats = ['All'].concat(window.CATEGORIES || []);
   works.forEach(function(w){ [].concat(w.category).forEach(function(k){ if(cats.indexOf(k) < 0) cats.push(k); }); });
   cats.forEach(function(c,i){
     var b = document.createElement('button');
