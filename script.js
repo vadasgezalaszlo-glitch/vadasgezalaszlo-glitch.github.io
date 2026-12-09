@@ -159,95 +159,23 @@
   refresh();
 })();
 
-/* PIXEL ART HÁTTÉR: éjszakai kastély, holddal és csillagokkal */
+/* SHOWREEL: háttérvideó + teljes lejátszó a gombra */
 (function(){
-  var c = document.getElementById('pixel'); if(!c) return;
-  var W = 200, H = 120, OY = 44; c.width = W; c.height = 150;
-  var g = c.getContext('2d');
-  var base = document.createElement('canvas'); base.width = W; base.height = H;
-  var b = base.getContext('2d');
+  var bg = document.getElementById('bgvid');
+  var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+             (navigator.connection && navigator.connection.saveData);
+  if(bg && calm){ bg.removeAttribute('autoplay'); bg.pause(); }
 
-  function px(x,y,col){ b.fillStyle = col; b.fillRect(x|0,y|0,1,1); }
-  function rect(x,y,w,h,col){ b.fillStyle = col; b.fillRect(x,y,w,h); }
-  var seed = 11; function rnd(){ seed = (seed*16807) % 2147483647; return seed/2147483647; }
-  var bayer = [[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]];
-
-  /* ég: dithereltt színátmenet */
-  var sky = ['#05080d','#0a1520','#0f2434','#17394d','#2a5a70','#5f98ab'];
-  for(var y=0;y<H;y++){
-    var v = Math.min(y/(H*0.8),1)*(sky.length-1), i = Math.floor(v), f = v-i;
-    for(var x=0;x<W;x++){
-      var hi = (i < sky.length-1) && f > bayer[y%4][x%4]/16;
-      px(x,y, sky[hi ? i+1 : i]);
-    }
-  }
-
-  /* hold + dithered fényudvar */
-  var mx = 168, my = 12, R = 9;
-  for(var dy=-R-7; dy<=R+7; dy++) for(var dx=-R-7; dx<=R+7; dx++){
-    var d = Math.sqrt(dx*dx+dy*dy);
-    if(d <= R) px(mx+dx,my+dy,'#e8f0f5');
-    else if(d < R+7 && (R+7-d)/7 > bayer[(my+dy)&3][(mx+dx)&3]/16) px(mx+dx,my+dy,'#3d6f85');
-  }
-  [[-3,-3],[2,-4],[3,2],[-4,3],[0,5],[-1,0]].forEach(function(p){ px(mx+p[0],my+p[1],'#b4c6d3'); });
-
-  /* dombok */
-  for(var x2=0;x2<W;x2++){
-    var yf = Math.round(86 + Math.sin(x2*.05)*5 + Math.sin(x2*.13)*2);
-    rect(x2,yf,1,H-yf,'#0d1f2c');
-    var yn = Math.round(100 + Math.sin(x2*.07+2)*4);
-    rect(x2,yn,1,H-yn,'#07121a');
-  }
-
-  /* kastély */
-  var K = '#04080c';
-  function cren(x,y,w){ for(var i=0;i<w;i+=2) rect(x+i,y-2,1,2,K); }
-  function roof(x,y,w,h){
-    var half = w/2;
-    for(var r=0;r<h;r++){ var inset = Math.floor(r*half/h); rect(x+inset,y-1-r,w-2*inset,1,K); }
-  }
-  rect(36,86,34,16,K);  cren(36,86,34);   /* bal fal */
-  rect(130,84,36,18,K); cren(130,84,36); /* jobb fal */
-  rect(84,62,32,40,K);  cren(84,62,32);  /* donjon */
-  rect(66,70,14,32,K);  roof(65,70,16,8);
-  rect(120,66,14,36,K); roof(119,66,16,8);
-  rect(96,44,8,18,K);   roof(94,44,12,9);
-  /* zászló */
-  rect(100,26,1,8,K); px(101,26,'#d4ff3a'); px(102,27,'#d4ff3a'); px(101,28,'#d4ff3a');
-  /* kapu */
-  rect(96,88,8,14,'#0a1c28'); rect(97,87,6,1,'#0a1c28'); rect(98,92,4,10,'#6e4f1c');
-  /* világító ablakok */
-  [[90,72],[110,72],[100,52],[72,80],[127,78],[100,70],[144,92],[50,94]].forEach(function(p){ px(p[0],p[1],'#ffd76a'); });
-  px(100,51,'#ffd76a');
-
-  /* talaj és köd */
-  rect(0,102,W,H-102,'#050d13');
-  for(var fy=94; fy<106; fy++) for(var fx=0; fx<W; fx++){
-    var t = 1-Math.abs(fy-100)/6;
-    if(t > bayer[fy&3][fx&3]/16) px(fx,fy,'#1a3a4b');
-  }
-
-  /* csillagok */
-  var stars = [];
-  for(var s=0;s<48;s++){
-    var sx = Math.floor(rnd()*W), sy = Math.floor(rnd()*(OY+58));
-    if(Math.hypot(sx-mx,sy-(my+OY)) < R+9) continue;
-    if(sx>88 && sx<114 && sy>24+OY) continue;
-    stars.push({x:sx,y:sy,on:rnd()>.35});
-  }
-  function draw(){
-    g.fillStyle = '#05080d'; g.fillRect(0,0,W,OY);
-    g.drawImage(base,0,OY);
-    stars.forEach(function(s){
-      g.fillStyle = s.on ? '#e6eef5' : '#4f7f94';
-      g.fillRect(s.x,s.y,1,1);
-    });
-  }
-  draw();
-  if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
-    setInterval(function(){
-      for(var k=0;k<5;k++){ var st = stars[Math.floor(Math.random()*stars.length)]; if(st) st.on = !st.on; }
-      draw();
-    }, 700);
-  }
+  var btn = document.getElementById('reel-btn');
+  var modal = document.getElementById('modal');
+  var inner = document.getElementById('modal-inner');
+  var title = document.getElementById('modal-title');
+  if(!btn || !modal) return;
+  btn.addEventListener('click', function(e){
+    e.preventDefault();
+    title.textContent = '▶ SHOWREEL';
+    inner.innerHTML = '<div class="frame reel-frame"><video controls autoplay playsinline preload="auto" src="video/showreel.mp4"></video></div>' +
+      '<div class="meta">VADAS GÉZA LÁSZLÓ – SHOWREEL</div>';
+    modal.hidden = false; document.body.style.overflow = 'hidden';
+  });
 })();
