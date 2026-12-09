@@ -172,7 +172,7 @@
 (function(){
   var show = document.getElementById('bgshow');
   if(show){
-    var files = ['015','016','019','020','022','024','025','026','027','033','037','052','y02','y04','y07'];
+    var files = ['015','016','019','020','022','024','025','026','027','033','037','052','y02','y04','y07','y08','y09','y10','y11','y12','y13'];
     var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
                (navigator.connection && navigator.connection.saveData);
     for(var k = files.length - 1; k > 0; k--){ var j = Math.floor(Math.random() * (k + 1)), tmp = files[k]; files[k] = files[j]; files[j] = tmp; } // shuffle
