@@ -170,7 +170,7 @@ h2{font-family:var(--disp);font-weight:400;font-size:clamp(2rem,6vw,3.4rem);line
 .hero-body::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
   background:radial-gradient(75% 65% at 50% 45%,rgba(5,8,11,.55) 0%,rgba(5,8,11,.28) 75%),
     linear-gradient(180deg,rgba(5,8,11,.35),rgba(5,8,11,.1) 40%,rgba(5,8,11,.55))}
-.hero-body>*:not(.bgvid):not(.bgshow):not(.row):not(.fx){position:relative;z-index:1}
+.hero-body>*:not(.bgvid):not(.bgshow):not(.row):not(.fx):not(.hud){position:relative;z-index:1}
 .reel-frame video{width:100%;height:100%;background:#000;display:block}
 
 /* KREDITEK a lejátszó ablakban */
@@ -267,3 +267,14 @@ h1{font-size:clamp(3.1rem,12vw,8.4rem)}
 /* NÉVFELIRAT: nagyobb betűköz; asztali nézetben lejjebb, hogy kevésbé takarja a képet */
 h1{letter-spacing:.07em}
 @media (min-width:768px){.hero-body>.kicker,.hero-body>h1{transform:translateY(clamp(40px,11vh,110px))}}
+
+/* KARDOS JÁTÉK: vágásszámláló és ajándék felirat */
+.hero-body>.hud{position:absolute;top:10px;right:14px;z-index:4;pointer-events:none;opacity:0;transition:opacity .4s,transform .15s;
+  color:#fff;font-family:var(--body);font-weight:600;font-size:1rem;letter-spacing:.08em;
+  text-shadow:-1px 0 0 #000,1px 0 0 #000,0 -1px 0 #000,0 1px 0 #000,1px 1px 0 #000}
+.hero-body>.hud.on{opacity:1}
+.hero-body>.hud.pop{transform:scale(1.25);color:var(--acid)}
+.gift{color:var(--acid);font-family:var(--body);font-weight:600;font-size:1.05rem;letter-spacing:.08em;margin:0 0 8px;text-align:center;
+  text-shadow:-1px 0 0 #000,1px 0 0 #000,0 -1px 0 #000,0 1px 0 #000,1px 1px 0 #000}
+/* a kardos húzás ne jelöljön ki szöveget a nyitóképen */
+.hero-body{-webkit-user-select:none;user-select:none}

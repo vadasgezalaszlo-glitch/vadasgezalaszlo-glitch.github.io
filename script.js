@@ -116,6 +116,12 @@
     inner.innerHTML = '<div class="frame">'+body+'</div><div class="meta">'+esc(w.role)+(w.year ? ' · '+esc(w.year) : '')+'</div>'+credits(w);
     modal.hidden = false; document.body.style.overflow = 'hidden';
   }
+  // kardos játék ajándéka: véletlen munka
+  window.GV_GIFT = function(){
+    var w = works[Math.floor(Math.random() * works.length)];
+    open(w); mtitle.textContent = '🎁 GIFT · ' + w.title;
+    inner.insertAdjacentHTML('afterbegin', '<div class="gift">✂ 4 CUTS! HERE’S A RANDOM WORK FOR YOU</div>');
+  };
   function close(){ modal.hidden = true; inner.innerHTML = ''; document.body.style.overflow = ''; }
   document.getElementById('close').addEventListener('click', close);
   modal.addEventListener('click', function(e){ if(e.target === modal) close(); });
@@ -270,7 +276,9 @@
   });
 })();
 
-/* PIXEL KARD: a nyitókép fölött kard a kurzor helyén, szikrák és hasadás mozgatáskor */
+/* PIXEL KARD MINIJÁTÉK: kard a kurzor helyén, szikrák, hasadás; ha kilépsz, leesik.
+   Néha lezuhan egy pixel kamera / filmkocka / csapó: lenyomott gombbal (vagy ujjal) áthúzva kettévágod.
+   Minden 4. sikeres vágás után ajándékba felugrik egy véletlen munka. A gombok és a név is akadály. */
 (function(){
   var body = document.querySelector('#hero .hero-body');
   if(!body) return;
@@ -281,9 +289,10 @@
   var g = cv.getContext('2d'); body.appendChild(cv);
   var W = 0, H = 0;
   function size(){ W = cv.width = Math.ceil(body.clientWidth / S); H = cv.height = Math.ceil(body.clientHeight / S); }
-  size(); window.addEventListener('resize', function(){ size(); if(fall){ fall.rest = false; fall.done = false; } kick(); });
+  size();
+  window.addEventListener('resize', function(){ size(); bodies().forEach(function(o){ o.rest = false; o.done = false; }); kick(); });
 
-  // kard sprite: a hegye a (0,0), a penge jobbra-lefelé nyúlik, ott a markolat
+  // ---- kard sprite: a hegye a (0,0), a penge jobbra-lefelé nyúlik, ott a markolat
   var spr = [], i, k;
   for(i = 0; i <= 10; i++){ spr.push([i, i, '#f4fbff']); if(i > 0) spr.push([i + 1, i, '#8fa6ba']); }
   for(k = -3; k <= 3; k++){ spr.push([12 + k, 12 - k, '#f0c030']); spr.push([13 + k, 12 - k, '#a87c10']); }
@@ -291,59 +300,139 @@
   function px(x, y, c, a){ g.globalAlpha = a == null ? 1 : a; g.fillStyle = c; g.fillRect(x | 0, y | 0, 1, 1); }
   function drawSword(x, y){
     var n, dx, dy, s;
-    for(n = 0; n < spr.length; n++){ s = spr[n];                       // fekete kontúr
-      for(dx = -1; dx <= 1; dx++) for(dy = -1; dy <= 1; dy++) px(x + s[0] + dx, y + s[1] + dy, '#000');
-    }
+    for(n = 0; n < spr.length; n++){ s = spr[n]; for(dx = -1; dx <= 1; dx++) for(dy = -1; dy <= 1; dy++) px(x + s[0] + dx, y + s[1] + dy, '#000'); }
     for(n = 0; n < spr.length; n++){ s = spr[n]; px(x + s[0], y + s[1], s[2]); }
   }
-
-  var mx = 0, my = 0, inside = false, lastX = null, lastY = null, running = false;
-  var sparks = [], trail = [], pvx = 0, pvy = 0;
-  var COLORS = ['#ffffff', '#fff2a0', '#ffd23a', '#ff9a1f', '#ff5a1f'];
-
-  // a kard sprite egy külön vásznon, hogy forgatható legyen (pixeles, nem simított)
-  var sc = document.createElement('canvas'); sc.width = sc.height = 24;
+  var sc = document.createElement('canvas'); sc.width = sc.height = 24;        // forgatható kard
   (function(){ var c = sc.getContext('2d'), n, dx, dy, q;
-    for(n = 0; n < spr.length; n++){ q = spr[n]; c.fillStyle = '#000';
-      for(dx = -1; dx <= 1; dx++) for(dy = -1; dy <= 1; dy++) c.fillRect(3 + q[0] + dx, 3 + q[1] + dy, 1, 1); }
+    for(n = 0; n < spr.length; n++){ q = spr[n]; c.fillStyle = '#000'; for(dx = -1; dx <= 1; dx++) for(dy = -1; dy <= 1; dy++) c.fillRect(3 + q[0] + dx, 3 + q[1] + dy, 1, 1); }
     for(n = 0; n < spr.length; n++){ q = spr[n]; c.fillStyle = q[2]; c.fillRect(3 + q[0], 3 + q[1], 1, 1); }
   })();
-  var fall = null, FLAT = [-Math.PI / 4, Math.PI * 3 / 4];
-  function platforms(){
-    var r = body.getBoundingClientRect(), out = [];
+
+  // ---- lezuhanó tárgyak pixel art sprite-jai
+  var DEFS = {
+    camera: { pal: { K: '#0b0d10', D: '#3d434c', G: '#737b86', L: '#3a7cc0', W: '#eaf6ff', R: '#e5392a' }, rows: [
+      '....KKKKK.......', '...KGGGGGK......', 'KKKKKKKKKKKKKK..', 'KDDDDDDDDDDDRK..', 'KDDKKKKKDDDDDKKK', 'KDKLLLLLKDDDDKLK',
+      'KDKLWLLLKDDDDKLK', 'KDKLLLLLKDDDDKLK', 'KDDKKKKKDDDDDKKK', 'KDDDDDDDDDDDDK..', 'KKKKKKKKKKKKKK..'] },
+    film: { pal: { K: '#0b0d10', W: '#e8e2d0', O: '#6b3d1c', Y: '#e0a63a' }, rows: [
+      'KKKKKKKKKKKK', 'KWKOOOOOOKWK', 'KKKOYYYYOKKK', 'KWKOYYYYOKWK', 'KKKOYYYYOKKK', 'KWKOOOOOOKWK', 'KKKKKKKKKKKK',
+      'KWKOOOOOOKWK', 'KKKOYYYYOKKK', 'KWKOYYYYOKWK', 'KKKOYYYYOKKK', 'KWKOOOOOOKWK', 'KKKKKKKKKKKK'] },
+    clap: { pal: { K: '#0b0d10', W: '#f2f2ee', B: '#2a2e36' }, rows: [
+      'KKKKKKKKKKKKKKKK', 'KWWKKWWKKWWKKWWK', 'KWWKKWWKKWWKKWWK', 'KKKKKKKKKKKKKKKK', 'KKKKKKKKKKKKKKKK', 'KWWKKWWKKWWKKWWK',
+      'KKKKKKKKKKKKKKKK', 'KBBBBBBBBBBBBBBK', 'KBWWWBBBBWWWWBBK', 'KBBBBBBBBBBBBBBK', 'KBWWWWBBBWWWBBBK', 'KBBBBBBBBBBBBBBK',
+      'KBWWBBBBBBWWWWBK', 'KKKKKKKKKKKKKKKK'] }
+  };
+  var SPR = {};
+  Object.keys(DEFS).forEach(function(key){
+    var d = DEFS[key], h = d.rows.length, w = 0, y, x, c, cc;
+    d.rows.forEach(function(r){ w = Math.max(w, r.length); });
+    c = document.createElement('canvas'); c.width = w; c.height = h; cc = c.getContext('2d');
+    for(y = 0; y < h; y++) for(x = 0; x < d.rows[y].length; x++){ var ch = d.rows[y][x]; if(d.pal[ch]){ cc.fillStyle = d.pal[ch]; cc.fillRect(x, y, 1, 1); } }
+    SPR[key] = { c: c, w: w, h: h };
+  });
+  function half(sp, left){                                           // a sprite bal vagy jobb fele (a vágáshoz)
+    var hw = Math.ceil(sp.w / 2), c = document.createElement('canvas'); c.width = hw; c.height = sp.h;
+    c.getContext('2d').drawImage(sp.c, left ? 0 : sp.w - hw, 0, hw, sp.h, 0, 0, hw, sp.h); return c;
+  }
+
+  var mx = 0, my = 0, inside = false, pressed = false, lastX = null, lastY = null, running = false;
+  var sparks = [], trail = [], pieces = [], items = [], pvx = 0, pvy = 0, fall = null, cuts = 0;
+  var COLORS = ['#ffffff', '#fff2a0', '#ffd23a', '#ff9a1f', '#ff5a1f'];
+  function bodies(){ var a = items.slice(); if(fall) a.push(fall); return a; }
+
+  // ---- számláló a kép jobb felső sarkában
+  var hud = document.createElement('div'); hud.className = 'hud'; hud.setAttribute('aria-hidden', 'true'); body.appendChild(hud);
+  function hudText(){ hud.textContent = '✂ CUTS ' + (cuts % 4) + '/4'; }
+  hudText();
+
+  // ---- akadályok: a két gomb teteje, a név pixelei, a kép alja
+  var BR = null, NM = null, NR = null, PL = [];
+  function refresh(){
+    BR = body.getBoundingClientRect(); NM = window.GV_NAME || null; NR = NM && NM.cv.getBoundingClientRect();
+    PL = [];
     Array.prototype.forEach.call(body.querySelectorAll('.row .btn'), function(b){
       var q = b.getBoundingClientRect();
-      out.push({ el: b, l: (q.left - r.left) / S, r: (q.right - r.left) / S, t: (q.top - r.top) / S });
+      PL.push({ el: b, l: (q.left - BR.left) / S, r: (q.right - BR.left) / S, t: (q.top - BR.top) / S });
     });
-    return out;
+  }
+  function nameSolid(x, y){
+    if(!NM || !NR || !NR.width) return false;
+    var X = BR.left + x * S, Y = BR.top + y * S, u = Math.floor((X - NR.left) / (NR.width / NM.w)), v = Math.floor((Y - NR.top) / (NR.height / NM.hh));
+    return u >= 0 && v >= 0 && u < NM.w && v < NM.hh && NM.mask[v * NM.w + u] === 1;
   }
   function hit(el){ el.classList.remove('hit'); void el.offsetWidth; el.classList.add('hit'); setTimeout(function(){ el.classList.remove('hit'); }, 520); }
-  function stepFall(){
-    var f = fall, R = 6, i, p, ground = H - 2, prevBottom = f.y + R;
-    if(!f.rest){
-      f.vy += .32; f.vx *= .995; f.x += f.vx; f.y += f.vy; f.ang += f.va;
-      if(f.x < R){ f.x = R; f.vx = Math.abs(f.vx) * .5; } if(f.x > W - R){ f.x = W - R; f.vx = -Math.abs(f.vx) * .5; }
-      var surf = null, ps = platforms();
-      for(i = 0; i < ps.length; i++){ p = ps[i];
-        if(f.vy > 0 && f.x > p.l - 2 && f.x < p.r + 2 && prevBottom <= p.t + 3 && f.y + R >= p.t){ surf = p; break; } }
-      var top = surf ? surf.t : ground;
-      if(surf || f.y + R >= ground){
-        f.y = top - R; f.ground = top;
-        if(surf) hit(surf.el);
-        var v = Math.abs(f.vy);
-        burst(f.x, top - 1, Math.min(18, 4 + (v * 2.5 | 0)), 2 + Math.min(v * .5, 3));
-        if(v > 1.6){ f.vy = -v * .38; f.vx *= .7; f.va = (Math.random() - .5) * .5; } else { f.rest = true; f.vy = f.vx = f.va = 0; }
+
+  function stepBody(o){
+    var R = o.R, j, p;
+    if(!o.rest){
+      var prevBottom = o.y + R;
+      o.vy += .32; o.vx *= .995; o.x += o.vx; o.y += o.vy; o.ang += o.va;
+      if(o.x < R){ o.x = R; o.vx = Math.abs(o.vx) * .5; } if(o.x > W - R){ o.x = W - R; o.vx = -Math.abs(o.vx) * .5; }
+      if(o.vx && nameSolid(o.x + (o.vx > 0 ? R : -R), o.y)){ o.x -= o.vx; o.vx = -o.vx * .5; burst(o.x, o.y, 4, 1.6); }   // oldalról nekiment a névnek
+      var top = null, el = null;
+      for(j = 0; j < PL.length; j++){ p = PL[j];
+        if(o.vy > 0 && o.x > p.l - 2 && o.x < p.r + 2 && prevBottom <= p.t + 3 && o.y + R >= p.t){ top = p.t; el = p.el; break; } }
+      if(top === null && o.vy > 0 && nameSolid(o.x, o.y + R)){                 // ráesett a névre
+        var yy = o.y + R; for(j = 0; j < 40 && nameSolid(o.x, yy); j++) yy--; top = yy + 1;
       }
-    } else {
-      var best = FLAT[0], bd = 9, d, k;
-      for(k = 0; k < 2; k++){ d = ((FLAT[k] - f.ang + Math.PI * 3) % (Math.PI * 2)) - Math.PI; if(Math.abs(d) < Math.abs(bd)) { bd = d; best = FLAT[k]; } }
-      f.ang += bd * .22; f.y += ((f.ground - 3) - f.y) * .3;
-      if(Math.abs(bd) < .02 && Math.abs((f.ground - 3) - f.y) < .3){ f.ang = f.ang + bd; f.y = f.ground - 3; f.done = true; }
+      if(top === null && o.y + R >= H - 2) top = H - 2;
+      if(top !== null){
+        o.y = top - R; o.ground = top;
+        if(el) hit(el);
+        var v = Math.abs(o.vy);
+        burst(o.x, top - 1, Math.min(18, 4 + (v * 2.5 | 0)), 2 + Math.min(v * .5, 3));
+        if(v > 1.6){ o.vy = -v * .4; o.vx = o.vx * .7 + (Math.random() - .5) * .8; o.va = (Math.random() - .5) * .5; }
+        else { o.rest = true; o.vy = o.vx = o.va = 0; o.restAt = performance.now(); if(o.kind === 'item') setTimeout(kick, o.ttl + 50); }
+      }
+    } else if(!o.done){
+      var bd = 9, d;
+      for(j = 0; j < o.flat.length; j++){ d = ((o.flat[j] - o.ang + Math.PI * 3) % (Math.PI * 2)) - Math.PI; if(Math.abs(d) < Math.abs(bd)) bd = d; }
+      o.ang += bd * .22; o.y += ((o.ground - o.half) - o.y) * .3;
+      if(Math.abs(bd) < .02 && Math.abs((o.ground - o.half) - o.y) < .3){ o.ang += bd; o.y = o.ground - o.half; o.done = true; }
     }
   }
-  function drawFall(){
-    g.save(); g.translate(Math.round(fall.x), Math.round(fall.y)); g.rotate(fall.ang);
-    g.imageSmoothingEnabled = false; g.drawImage(sc, -12, -12); g.restore();
+  function drawImg(img, x, y, ang, a){
+    g.save(); g.globalAlpha = a == null ? 1 : a; g.translate(Math.round(x), Math.round(y)); g.rotate(ang);
+    g.imageSmoothingEnabled = false; g.drawImage(img, -Math.floor(img.width / 2), -Math.floor(img.height / 2)); g.restore();
+  }
+
+  // ---- tárgyak: időnként lezuhan egy
+  var visible = true;
+  if('IntersectionObserver' in window) new IntersectionObserver(function(es){ visible = es[0].isIntersecting; }).observe(body);
+  function spawn(){
+    if(visible && !document.hidden && items.length < 3 && W > 40){
+      var keys = Object.keys(SPR), key = keys[Math.floor(Math.random() * keys.length)], sp = SPR[key];
+      items.push({ kind: 'item', key: key, img: sp.c, sp: sp, R: Math.round(sp.h / 2) + 1, half: Math.round(sp.h / 2) + 1, flat: [0],
+        x: 16 + Math.random() * (W - 32), y: -sp.h, vx: (Math.random() - .5) * 1.4, vy: 0, ang: (Math.random() - .5) * .8,
+        va: (Math.random() - .5) * .14, rest: false, done: false, ttl: 9000 });
+      hud.classList.add('on'); kick();
+    }
+    setTimeout(spawn, 6000 + Math.random() * 6000);
+  }
+  setTimeout(spawn, 2500);
+
+  // ---- vágás
+  function segDist(px0, py0, x0, y0, x1, y1){
+    var dx = x1 - x0, dy = y1 - y0, l2 = dx * dx + dy * dy, t = l2 ? Math.max(0, Math.min(1, ((px0 - x0) * dx + (py0 - y0) * dy) / l2)) : 0;
+    return Math.hypot(px0 - (x0 + t * dx), py0 - (y0 + t * dy));
+  }
+  function tryCut(x0, y0, x1, y1){
+    var len = Math.hypot(x1 - x0, y1 - y0); if(len < 2) return;
+    for(var n = items.length - 1; n >= 0; n--){
+      var o = items[n], r = Math.max(o.sp.w, o.sp.h) / 2;
+      if(segDist(o.x, o.y, x0, y0, x1, y1) > r * .85) continue;
+      items.splice(n, 1);
+      var ca = Math.cos(o.ang), sa = Math.sin(o.ang), off = o.sp.w / 4, nx = -(y1 - y0) / len, ny = (x1 - x0) / len;
+      [true, false].forEach(function(left){
+        var s = left ? -1 : 1;
+        pieces.push({ img: half(o.sp, left), x: o.x + s * off * ca, y: o.y + s * off * sa, ang: o.ang,
+          vx: s * (1.2 + Math.random()) * ca + nx * s * .6 + (x1 - x0) / len * .8, vy: -1.8 - Math.random() * 1.5 + s * sa,
+          va: s * (.12 + Math.random() * .1), age: 0, life: 60 });
+      });
+      burst(o.x, o.y, 26, 3.6);
+      cuts++; hudText(); hud.classList.add('on', 'pop'); setTimeout(function(){ hud.classList.remove('pop'); }, 300);
+      if(cuts % 4 === 0) setTimeout(function(){ burst(W / 2, H / 2, 60, 5); kick(); if(window.GV_GIFT) window.GV_GIFT(); }, 650);
+    }
   }
 
   function line(x0, y0, x1, y1, fn){                                   // Bresenham, pixelesen
@@ -355,44 +444,55 @@
     for(var j = 0; j < n; j++) sparks.push({ x: x, y: y, vx: (Math.random() - .5) * power, vy: -Math.random() * power * .8 - .2,
       life: 16 + Math.random() * 22, age: 0, c: COLORS[(Math.random() * COLORS.length) | 0] });
   }
+
   function frame(now){
+    refresh();
     g.clearRect(0, 0, W, H);
     var n, p, t, a;
-    // hasadás: a kard útja, törött, vékony fehér repedés sötét széllel; gyorsan elhalványul
-    for(n = 1; n < trail.length; n++){
+    for(n = 1; n < trail.length; n++){                                 // hasadás
       t = trail[n]; p = trail[n - 1]; a = 1 - (now - t.t) / 520;
       if(a <= 0 || t.brk) continue;
-      (function(t, p, a){ line(p.x, p.y, t.x, t.y, function(x, y){
-        px(x + 1, y + 1, '#1a0f08', a * .9); px(x, y, a > .45 ? '#fff' : '#ffd58a', a);
-      }); })(t, p, a);
+      (function(t, p, a){ line(p.x, p.y, t.x, t.y, function(x, y){ px(x + 1, y + 1, '#1a0f08', a * .9); px(x, y, a > .45 ? '#fff' : '#ffd58a', a); }); })(t, p, a);
     }
     while(trail.length && now - trail[0].t > 520) trail.shift();
-    // szikrák
-    for(n = sparks.length - 1; n >= 0; n--){
+    for(n = items.length - 1; n >= 0; n--){                            // tárgyak
+      p = items[n]; stepBody(p);
+      if(p.rest && now - p.restAt > p.ttl){ burst(p.x, p.y, 12, 2); items.splice(n, 1); continue; }
+      drawImg(p.img, p.x, p.y, p.ang);
+    }
+    for(n = pieces.length - 1; n >= 0; n--){                           // kettévágott darabok
+      p = pieces[n]; p.age++; p.vy += .3; p.x += p.vx; p.y += p.vy; p.ang += p.va;
+      if(p.age > p.life){ pieces.splice(n, 1); continue; }
+      drawImg(p.img, p.x, p.y, p.ang, Math.min(1, (p.life - p.age) / 20));
+    }
+    if(fall){ stepBody(fall); drawImg(sc, fall.x, fall.y, fall.ang); }
+    for(n = sparks.length - 1; n >= 0; n--){                           // szikrák
       p = sparks[n]; p.age++; p.vy += .09; p.x += p.vx; p.y += p.vy;
       if(p.age > p.life){ sparks.splice(n, 1); continue; }
       a = 1 - p.age / p.life; px(p.x, p.y, p.c, a); px(p.x + 1, p.y, p.c, a); px(p.x, p.y + 1, p.c, a); px(p.x + 1, p.y + 1, p.c, a * .7);
     }
     g.globalAlpha = 1;
-    if(fall){ if(!fall.done) stepFall(); drawFall(); }
     if(inside) drawSword(mx, my);
-    if(inside || sparks.length || trail.length || (fall && !fall.done)) requestAnimationFrame(frame); else running = false;
+    var busy = inside || sparks.length || trail.length || pieces.length || (fall && !fall.done) ||
+      items.some(function(o){ return !o.done || now - o.restAt > o.ttl; });
+    if(busy) requestAnimationFrame(frame); else running = false;
   }
   function kick(){ if(!running){ running = true; requestAnimationFrame(frame); } }
 
   function onLink(e){ return e.target.closest && e.target.closest('a,button'); }
-  function track(e){                                                  // egér: a hegy a kurzoron; érintés: kicsit az ujj fölött, hogy látsszon
+  function track(e){                                                  // egér: a hegy a kurzoron; érintés: kicsit az ujj fölött
     var r = body.getBoundingClientRect();
     mx = Math.floor((e.clientX - r.left) / S); my = Math.floor((e.clientY - r.top) / S);
     if(e.pointerType === 'touch'){ mx -= 3; my -= 14; }
   }
   function release(){                                                 // elhagytad a játékteret / felemelted az ujjad: a kard leesik
     if(inside){
-      fall = { x: Math.max(7, Math.min(W - 7, mx + 9)), y: Math.max(7, Math.min(H - 7, my + 9)),
+      fall = { kind: 'sword', R: 6, half: 3, flat: [-Math.PI / 4, Math.PI * 3 / 4],
+               x: Math.max(7, Math.min(W - 7, mx + 9)), y: Math.max(7, Math.min(H - 7, my + 9)),
                vx: Math.max(-4, Math.min(4, pvx * .4)), vy: Math.max(-5, Math.min(2, pvy * .3)),
                ang: 0, va: (pvx >= 0 ? 1 : -1) * (.08 + Math.random() * .12), rest: false, done: false, ground: H - 2 };
     }
-    inside = false; lastX = lastY = null; body.classList.remove('sword'); if(trail.length) trail[trail.length - 1].brk = true;
+    inside = false; pressed = false; lastX = lastY = null; body.classList.remove('sword'); if(trail.length) trail[trail.length - 1].brk = true;
     kick();
   }
   body.addEventListener('pointermove', function(e){
@@ -403,6 +503,7 @@
     body.classList.toggle('sword', inside);
     if(inside){
       if(lastX != null){
+        if(pressed) tryCut(lastX, lastY, mx, my);
         var d = Math.hypot(mx - lastX, my - lastY);
         if(d > 2){
           trail.push({ x: mx, y: my, t: performance.now(), brk: false });
@@ -414,15 +515,18 @@
     kick();
   });
   body.addEventListener('pointerleave', release);
-  body.addEventListener('pointerup', function(e){ if(e.pointerType === 'touch') release(); });
+  body.addEventListener('pointerup', function(e){ pressed = false; if(e.pointerType === 'touch') release(); });
+  window.addEventListener('pointerup', function(){ pressed = false; });
   body.addEventListener('pointercancel', release);
   body.addEventListener('pointerdown', function(e){                    // kattintás / érintés: nagy vágás + szikraeső
     if(onLink(e)) return;
-    track(e);
+    if(e.pointerType === 'mouse' && e.button !== 0) return;
+    track(e); pressed = true;
     if(e.pointerType === 'touch'){ inside = true; lastX = mx; lastY = my; pvx = pvy = 0; body.classList.add('sword');
       if(fall){ burst(fall.x, fall.y, 14, 2.6); fall = null; } }
     var now = performance.now(), len = 14;
     for(var q = 0; q <= len; q++) trail.push({ x: mx - 7 + q, y: my - 7 + q, t: now + q * 8, brk: q === 0 });
+    tryCut(mx - 7, my - 7, mx + 7, my + 7);
     burst(mx, my, 22, 3.4); kick();
   });
 })();
@@ -477,6 +581,7 @@
       idx = Math.max(0, Math.min(PAL.length - 1, idx)); put(x, y, RGB[idx][0], RGB[idx][1], RGB[idx][2], 255);
     }
     g.putImageData(out, 0, 0);
+    window.GV_NAME = { mask: mask, w: w, hh: hh, cv: cv };              // a kardos játék akadálynak használja
     h.classList.add('px');
   }
   var t; window.addEventListener('resize', function(){ clearTimeout(t); t = setTimeout(draw, 120); });
