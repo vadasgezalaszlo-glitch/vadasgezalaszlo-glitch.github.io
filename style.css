@@ -314,3 +314,7 @@ h1{letter-spacing:.07em}
 .vbox:fullscreen .vframe{aspect-ratio:auto;flex:1;border:0}
 .vbox:fullscreen .vbar{background:var(--gray);padding:6px 8px}
 @media (max-width:560px){.vvol{display:none}.vtime{min-width:0}}
+
+/* a név 25%-kal kisebb, a felirattal együtt kicsit lejjebb (asztalin) */
+h1{font-size:clamp(2.35rem,9vw,6.3rem)}
+@media (min-width:768px){.hero-body>.kicker,.hero-body>h1{transform:translateY(clamp(60px,16vh,160px))}}
