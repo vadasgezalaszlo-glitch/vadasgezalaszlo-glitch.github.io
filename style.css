@@ -170,7 +170,7 @@ h2{font-family:var(--disp);font-weight:400;font-size:clamp(2rem,6vw,3.4rem);line
 .hero-body::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
   background:radial-gradient(75% 65% at 50% 45%,rgba(5,8,11,.55) 0%,rgba(5,8,11,.28) 75%),
     linear-gradient(180deg,rgba(5,8,11,.35),rgba(5,8,11,.1) 40%,rgba(5,8,11,.55))}
-.hero-body>*:not(.bgvid):not(.bgshow){position:relative;z-index:1}
+.hero-body>*:not(.bgvid):not(.bgshow):not(.row){position:relative;z-index:1}
 .reel-frame video{width:100%;height:100%;background:#000;display:block}
 
 /* KREDITEK a lejátszó ablakban */
