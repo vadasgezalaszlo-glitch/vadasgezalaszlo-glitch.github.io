@@ -44,7 +44,44 @@
       grid.appendChild(a);
     });
     count.textContent = n + (n === 1 ? ' ITEM' : ' ITEMS');
+    paint();
   }
+
+  // Kártyaszínek: visszafogott piros / kék / narancs / zöld / lila árnyalatok, véletlenül,
+  // de egymás mellett és egymás alatt soha nem ugyanaz a színcsalád
+  var FAM = [
+    ['#8e3a3a', '#a04640', '#7a3036'],   // piros
+    ['#36598f', '#40659c', '#2e4a78'],   // kék
+    ['#ab6229', '#b86e33', '#945222'],   // narancs
+    ['#4a7647', '#557f50', '#3d6240'],   // zöld
+    ['#664887', '#71519a', '#553a72']    // lila
+  ];
+  function mix(hex, t){ // t>0 világosít, t<0 sötétít
+    var r = parseInt(hex.substr(1, 2), 16), g = parseInt(hex.substr(3, 2), 16), b = parseInt(hex.substr(5, 2), 16), to = t > 0 ? 255 : 0, k = Math.abs(t);
+    return 'rgb(' + Math.round(r + (to - r) * k) + ',' + Math.round(g + (to - g) * k) + ',' + Math.round(b + (to - b) * k) + ')';
+  }
+  var lastCols = 0;
+  function paint(){
+    var cards = grid.children, cols = 0, fam = [], i, j;
+    if(!cards.length) return;
+    for(i = 0; i < cards.length && cards[i].offsetTop === cards[0].offsetTop; i++) cols++;
+    lastCols = cols;
+    for(i = 0; i < cards.length; i++){
+      var col = i % cols, ban = [];
+      if(col > 0) ban.push(fam[i - 1]);                                  // bal szomszéd
+      if(i >= cols){ ban.push(fam[i - cols]);                            // fölötte
+        if(col > 0) ban.push(fam[i - cols - 1]); if(col < cols - 1) ban.push(fam[i - cols + 1]); }
+      var ok = []; for(j = 0; j < FAM.length; j++) if(ban.indexOf(j) < 0) ok.push(j);
+      fam[i] = ok[Math.floor(Math.random() * ok.length)];
+      var base = FAM[fam[i]][Math.floor(Math.random() * 3)], c = cards[i];
+      c.style.setProperty('--cb', base); c.style.setProperty('--chi', mix(base, .45)); c.style.setProperty('--cdk', mix(base, -.55));
+    }
+  }
+  var rt; window.addEventListener('resize', function(){ clearTimeout(rt); rt = setTimeout(function(){
+    var cards = grid.children, cols = 0;
+    for(var i = 0; i < cards.length && cards[i].offsetTop === cards[0].offsetTop; i++) cols++;
+    if(cols !== lastCols) paint();                                      // csak ha változott az oszlopszám
+  }, 150); });
 
   var used = [];
   works.forEach(function(w){ [].concat(w.category).forEach(function(k){ if(used.indexOf(k) < 0) used.push(k); }); });

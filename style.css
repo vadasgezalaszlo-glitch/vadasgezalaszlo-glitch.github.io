@@ -255,3 +255,8 @@ h1 .namefx{position:absolute;image-rendering:pixelated;pointer-events:none;max-w
 
 /* érintésnél a nyitókép a kardos játéké: nem görgeti az oldalt, nem jelöl ki szöveget */
 @media (pointer:coarse){.hero-body{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}}
+
+/* MUNKAKÁRTYÁK: véletlen, visszafogott színek (a script osztja ki) */
+.card{background:var(--cb,var(--gray));border-color:var(--chi,var(--hi)) var(--cdk,var(--dk)) var(--cdk,var(--dk)) var(--chi,var(--hi));
+  box-shadow:inset -1px -1px 0 rgba(0,0,0,.35),inset 1px 1px 0 rgba(255,255,255,.18)}
+.card:hover{background:var(--cb,#d4d0c8);filter:brightness(1.12)}
