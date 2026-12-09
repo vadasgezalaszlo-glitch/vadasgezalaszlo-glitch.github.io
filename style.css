@@ -278,3 +278,10 @@ h1{letter-spacing:.07em}
   text-shadow:-1px 0 0 #000,1px 0 0 #000,0 -1px 0 #000,0 1px 0 #000,1px 1px 0 #000}
 /* a kardos húzás ne jelöljön ki szöveget a nyitóképen */
 .hero-body{-webkit-user-select:none;user-select:none}
+
+/* AJÁNDÉK ABLAK: 5 lépcsőben nő a teljes méretre, közben váltakozik a színe */
+.modal-win.gift-pop{animation:giftgrow 1s steps(4,jump-end) both,giftcolor 1s steps(1,end) 2}
+.modal-win.gift-pop .titlebar{animation:gifttitle 1s steps(1,end) 2}
+@keyframes giftgrow{from{transform:scale(.2)}to{transform:scale(1)}}
+@keyframes giftcolor{0%{background:#8e3a3a}20%{background:#36598f}40%{background:#ab6229}60%{background:#4a7647}80%{background:#664887}}
+@keyframes gifttitle{0%{background:#36598f}20%{background:#ab6229}40%{background:#4a7647}60%{background:#664887}80%{background:#8e3a3a}}

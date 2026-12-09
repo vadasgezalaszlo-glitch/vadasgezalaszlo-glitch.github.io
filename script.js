@@ -120,6 +120,9 @@
   window.GV_GIFT = function(){
     var w = works[Math.floor(Math.random() * works.length)];
     open(w); mtitle.textContent = '🎁 GIFT · ' + w.title;
+    var mw = modal.querySelector('.modal-win');                          // nyitóanimáció: váltakozó szín, 5 lépcsőben nő
+    mw.classList.remove('gift-pop'); void mw.offsetWidth; mw.classList.add('gift-pop');
+    setTimeout(function(){ mw.classList.remove('gift-pop'); }, 2100);
     inner.insertAdjacentHTML('afterbegin', '<div class="gift">✂ 4 CUTS! HERE’S A RANDOM WORK FOR YOU</div>');
   };
   function close(){ modal.hidden = true; inner.innerHTML = ''; document.body.style.overflow = ''; }
@@ -278,7 +281,7 @@
 
 /* PIXEL KARD MINIJÁTÉK: kard a kurzor helyén, szikrák, hasadás; ha kilépsz, leesik.
    Néha lezuhan egy pixel kamera / filmkocka / csapó: lenyomott gombbal (vagy ujjal) áthúzva kettévágod.
-   Minden 4. sikeres vágás után ajándékba felugrik egy véletlen munka. A gombok és a név is akadály. */
+   Minden 4. sikeres vágás után ajándékba felugrik egy véletlen munka. A gombok akadályok. */
 (function(){
   var body = document.querySelector('#hero .hero-body');
   if(!body) return;
@@ -345,20 +348,15 @@
   function hudText(){ hud.textContent = '✂ CUTS ' + (cuts % 4) + '/4'; }
   hudText();
 
-  // ---- akadályok: a két gomb teteje, a név pixelei, a kép alja
-  var BR = null, NM = null, NR = null, PL = [];
+  // ---- akadályok: a két gomb teteje és a kép alja
+  var BR = null, PL = [];
   function refresh(){
-    BR = body.getBoundingClientRect(); NM = window.GV_NAME || null; NR = NM && NM.cv.getBoundingClientRect();
+    BR = body.getBoundingClientRect();
     PL = [];
     Array.prototype.forEach.call(body.querySelectorAll('.row .btn'), function(b){
       var q = b.getBoundingClientRect();
       PL.push({ el: b, l: (q.left - BR.left) / S, r: (q.right - BR.left) / S, t: (q.top - BR.top) / S });
     });
-  }
-  function nameSolid(x, y){
-    if(!NM || !NR || !NR.width) return false;
-    var X = BR.left + x * S, Y = BR.top + y * S, u = Math.floor((X - NR.left) / (NR.width / NM.w)), v = Math.floor((Y - NR.top) / (NR.height / NM.hh));
-    return u >= 0 && v >= 0 && u < NM.w && v < NM.hh && NM.mask[v * NM.w + u] === 1;
   }
   function hit(el){ el.classList.remove('hit'); void el.offsetWidth; el.classList.add('hit'); setTimeout(function(){ el.classList.remove('hit'); }, 520); }
 
@@ -366,22 +364,20 @@
     var R = o.R, j, p;
     if(!o.rest){
       var prevBottom = o.y + R;
-      o.vy += .32; o.vx *= .995; o.x += o.vx; o.y += o.vy; o.ang += o.va;
+      if(o.kind === 'item'){ o.vy = Math.min(o.vy + .07, 1.6); o.vx *= .99; }   // a tárgyak harmad olyan gyorsan esnek
+      else { o.vy += .32; o.vx *= .995; }
+      o.x += o.vx; o.y += o.vy; o.ang += o.kind === 'item' ? o.va * .4 : o.va;
       if(o.x < R){ o.x = R; o.vx = Math.abs(o.vx) * .5; } if(o.x > W - R){ o.x = W - R; o.vx = -Math.abs(o.vx) * .5; }
-      if(o.vx && nameSolid(o.x + (o.vx > 0 ? R : -R), o.y)){ o.x -= o.vx; o.vx = -o.vx * .5; burst(o.x, o.y, 4, 1.6); }   // oldalról nekiment a névnek
       var top = null, el = null;
       for(j = 0; j < PL.length; j++){ p = PL[j];
         if(o.vy > 0 && o.x > p.l - 2 && o.x < p.r + 2 && prevBottom <= p.t + 3 && o.y + R >= p.t){ top = p.t; el = p.el; break; } }
-      if(top === null && o.vy > 0 && nameSolid(o.x, o.y + R)){                 // ráesett a névre
-        var yy = o.y + R; for(j = 0; j < 40 && nameSolid(o.x, yy); j++) yy--; top = yy + 1;
-      }
       if(top === null && o.y + R >= H - 2) top = H - 2;
       if(top !== null){
         o.y = top - R; o.ground = top;
         if(el) hit(el);
         var v = Math.abs(o.vy);
         burst(o.x, top - 1, Math.min(18, 4 + (v * 2.5 | 0)), 2 + Math.min(v * .5, 3));
-        if(v > 1.6){ o.vy = -v * .4; o.vx = o.vx * .7 + (Math.random() - .5) * .8; o.va = (Math.random() - .5) * .5; }
+        if(v > (o.kind === 'item' ? 1.1 : 1.6)){ o.vy = -v * .4; o.vx = o.vx * .7 + (Math.random() - .5) * .8; o.va = (Math.random() - .5) * .5; }
         else { o.rest = true; o.vy = o.vx = o.va = 0; o.restAt = performance.now(); if(o.kind === 'item') setTimeout(kick, o.ttl + 50); }
       }
     } else if(!o.done){
@@ -581,7 +577,6 @@
       idx = Math.max(0, Math.min(PAL.length - 1, idx)); put(x, y, RGB[idx][0], RGB[idx][1], RGB[idx][2], 255);
     }
     g.putImageData(out, 0, 0);
-    window.GV_NAME = { mask: mask, w: w, hh: hh, cv: cv };              // a kardos játék akadálynak használja
     h.classList.add('px');
   }
   var t; window.addEventListener('resize', function(){ clearTimeout(t); t = setTimeout(draw, 120); });
