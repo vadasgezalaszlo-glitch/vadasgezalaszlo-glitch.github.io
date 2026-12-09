@@ -9,10 +9,10 @@
 window.CATEGORIES = ["Music Videos", "Commercials", "Personal"];
 window.WORKS = [
   { title: "girlhood & laurie. & Indigo – posztmodern fiúk", year: "", role: "Director, DoP, Post", category: "Music Videos",
-    video: "https://www.youtube-nocookie.com/embed/1_P72kalqAU?autoplay=1&rel=0",
+    video: "https://www.youtube-nocookie.com/embed/1_P72kalqAU?autoplay=1&rel=0&playsinline=1",
     image: "https://i.ytimg.com/vi/1_P72kalqAU/hqdefault.jpg", c1: "#1c2f3a", c2: "#0c0f11" },
   { title: "TELEHOLD – Hallucinálok", year: 2026, role: "Director, DoP, Color, Edit", category: "Music Videos",
-    video: "https://www.youtube-nocookie.com/embed/xG9aC24NJiQ?autoplay=1&rel=0",
+    video: "https://www.youtube-nocookie.com/embed/xG9aC24NJiQ?autoplay=1&rel=0&playsinline=1",
     image: "https://i.ytimg.com/vi/xG9aC24NJiQ/hqdefault.jpg", c1: "#2c2a3d", c2: "#0d0d11",
     credits: [
       ["Music", "TELEHOLD"],
@@ -37,7 +37,7 @@ window.WORKS = [
     ],
     note: "Audio and video recording realised with the support of NKA and the Hangfoglaló Program. Self-published, 2026." },
   { title: "Blahalouisiana – Úszunk az árral", year: 2026, role: "Director, DoP, Edit, Color", category: "Music Videos",
-    video: "https://www.youtube-nocookie.com/embed/EEfMtOAJDYM?autoplay=1&rel=0",
+    video: "https://www.youtube-nocookie.com/embed/EEfMtOAJDYM?autoplay=1&rel=0&playsinline=1",
     image: "https://i.ytimg.com/vi/EEfMtOAJDYM/hqdefault.jpg", c1: "#3a1c26", c2: "#110c0e",
     credits: [
       ["Artist", "Blahalouisiana"],
@@ -60,7 +60,7 @@ window.WORKS = [
     ],
     note: "Official music video. Published by Gold Record Music Kft., 2026." },
   { title: "Blahalouisiana – Unicum Live Session", year: 2024, role: "Director, DoP, Editor", category: "Music Videos",
-    video: "https://www.youtube-nocookie.com/embed/gsTjvnCYQGY?autoplay=1&rel=0",
+    video: "https://www.youtube-nocookie.com/embed/gsTjvnCYQGY?autoplay=1&rel=0&playsinline=1",
     image: "https://i.ytimg.com/vi/gsTjvnCYQGY/hqdefault.jpg", c1: "#26331c", c2: "#0e100c",
     credits: [
       ["Director, DoP, Editor", "Géza Vadas"],
@@ -98,7 +98,7 @@ window.WORKS = [
     ],
     note: "Blahalouisiana x Unicum." },
   { title: "TELEHOLD – Kánikula", year: 2026, role: "Director, DoP, Post", category: "Music Videos",
-    video: "https://www.youtube-nocookie.com/embed/EY4kgMThgrY?autoplay=1&rel=0",
+    video: "https://www.youtube-nocookie.com/embed/EY4kgMThgrY?autoplay=1&rel=0&playsinline=1",
     image: "https://i.ytimg.com/vi/EY4kgMThgrY/hqdefault.jpg", c1: "#26331c", c2: "#0d0d11",
     credits: [
       ["Director, DoP, Post-production", "Géza Vadas"],
@@ -118,7 +118,7 @@ window.WORKS = [
       ["Special Thanks", "Antus Kinga Ágota, Bozsoki-Sólyom Petra, Lakatos Erzsébet, Zsila Zsuzsanna"]
     ] },
   { title: "sierra delta – powermeup (live from Csepel)", year: 2026, role: "Camera, Edit", category: "Music Videos",
-    video: "https://www.youtube-nocookie.com/embed/G8Vl89SeIzs?autoplay=1&rel=0",
+    video: "https://www.youtube-nocookie.com/embed/G8Vl89SeIzs?autoplay=1&rel=0&playsinline=1",
     image: "https://i.ytimg.com/vi/G8Vl89SeIzs/hqdefault.jpg", c1: "#1c2f3a", c2: "#0d0d11",
     credits: [
       ["Camera, Edit", "Géza Vadas"],
@@ -127,7 +127,7 @@ window.WORKS = [
     ],
     note: "Live version of ‘powermeup’ from the debut EP ‘darkness at full speed’." },
   { title: "Carson Coma – Rengeteg rossz közül a legjobb feat. Indigo", year: 2025, role: "Director, Camera, Post", category: "Music Videos",
-    video: "https://www.youtube-nocookie.com/embed/pM-LwAKOs00?autoplay=1&rel=0",
+    video: "https://www.youtube-nocookie.com/embed/pM-LwAKOs00?autoplay=1&rel=0&playsinline=1",
     image: "https://i.ytimg.com/vi/pM-LwAKOs00/hqdefault.jpg", c1: "#3a1c26", c2: "#0d0d11",
     credits: [
       ["Director, Camera, Post-production", "Géza Vadas"],
@@ -146,7 +146,7 @@ window.WORKS = [
     ],
     note: "Released by Supermanagement." },
   { title: "Csinszka – Felsütött a napsugára", year: 2025, role: "DoP, Edit, Color", category: "Music Videos",
-    video: "https://www.youtube-nocookie.com/embed/Qcsl-COeKz4?autoplay=1&rel=0",
+    video: "https://www.youtube-nocookie.com/embed/Qcsl-COeKz4?autoplay=1&rel=0&playsinline=1",
     image: "https://i.ytimg.com/vi/Qcsl-COeKz4/hqdefault.jpg", c1: "#3a1c26", c2: "#0d0d11",
     credits: [
       ["DoP, Edit, Color", "Géza Vadas (Volcano Films)"],
@@ -159,7 +159,7 @@ window.WORKS = [
     ],
     note: "Official music video. Released by Magneoton, 2025." },
   { title: "Csinszka – Én vagyok az aki nem jó", year: 2025, role: "DoP, Edit", category: "Music Videos",
-    video: "https://www.youtube-nocookie.com/embed/LlxWY0DbD7A?autoplay=1&rel=0",
+    video: "https://www.youtube-nocookie.com/embed/LlxWY0DbD7A?autoplay=1&rel=0&playsinline=1",
     image: "https://i.ytimg.com/vi/LlxWY0DbD7A/hqdefault.jpg", c1: "#2c2a3d", c2: "#0d0d11",
     credits: [
       ["DoP, Edit", "Géza Vadas (Volcano Films)"],
@@ -172,7 +172,7 @@ window.WORKS = [
     ],
     note: "Official music video. Released by Magneoton, 2025." },
   { title: "Nóvé Soma & Ifj. Csoóri Sándor – Árok, árok", year: 2025, role: "Captured by", category: "Music Videos",
-    video: "https://www.youtube-nocookie.com/embed/wsnHkwbyqJg?autoplay=1&rel=0",
+    video: "https://www.youtube-nocookie.com/embed/wsnHkwbyqJg?autoplay=1&rel=0&playsinline=1",
     image: "https://i.ytimg.com/vi/wsnHkwbyqJg/hqdefault.jpg", c1: "#3d352a", c2: "#0d0d11",
     credits: [
       ["Captured by", "Géza Vadas"],
@@ -184,7 +184,7 @@ window.WORKS = [
       ["Location", "Eliás Dávid"]
     ] },
   { title: "BLAHALOUISIANA – AMORE (de nem veled)", year: 2025, role: "Director, Edit", category: "Music Videos",
-    video: "https://www.youtube-nocookie.com/embed/G6VcvxIRcFY?autoplay=1&rel=0",
+    video: "https://www.youtube-nocookie.com/embed/G6VcvxIRcFY?autoplay=1&rel=0&playsinline=1",
     image: "https://i.ytimg.com/vi/G6VcvxIRcFY/hqdefault.jpg", c1: "#3a2a1c", c2: "#0d0d11",
     credits: [
       ["Director, Edit", "Géza Vadas"],
@@ -198,7 +198,7 @@ window.WORKS = [
     ],
     note: "Official music video. Published by Gold Record Music Kft." },
   { title: "BLAHALOUISIANA – veszélyes utcák", year: 2025, role: "Director, Edit", category: "Music Videos",
-    video: "https://www.youtube-nocookie.com/embed/qfk8oJ6iiUA?autoplay=1&rel=0",
+    video: "https://www.youtube-nocookie.com/embed/qfk8oJ6iiUA?autoplay=1&rel=0&playsinline=1",
     image: "https://i.ytimg.com/vi/qfk8oJ6iiUA/hqdefault.jpg", c1: "#1c2f3a", c2: "#0d0d11",
     credits: [
       ["Director, Edit", "Géza Vadas"],
@@ -213,7 +213,7 @@ window.WORKS = [
     ],
     note: "Official music video. Published by Gold Record Music Kft." },
   { title: "Aron Andras – The Shore", year: 2023, role: "Motion", category: "Music Videos",
-    video: "https://www.youtube-nocookie.com/embed/pPokaapnsTQ?autoplay=1&rel=0",
+    video: "https://www.youtube-nocookie.com/embed/pPokaapnsTQ?autoplay=1&rel=0&playsinline=1",
     image: "https://i.ytimg.com/vi/pPokaapnsTQ/hqdefault.jpg", c1: "#0f1c2a", c2: "#0d0d11",
     credits: [
       ["Motion", "Géza Vadas"],
@@ -223,7 +223,7 @@ window.WORKS = [
     ],
     note: "From the album ‘The Moment’." },
   { title: "MORDÁI – Álom, álom", year: 2022, role: "Director", category: "Music Videos",
-    video: "https://www.youtube-nocookie.com/embed/VyRgPryF9Nw?autoplay=1&rel=0",
+    video: "https://www.youtube-nocookie.com/embed/VyRgPryF9Nw?autoplay=1&rel=0&playsinline=1",
     image: "https://i.ytimg.com/vi/VyRgPryF9Nw/hqdefault.jpg", c1: "#3a1c26", c2: "#0d0d11",
     credits: [
       ["Directed by", "Géza Vadas, Arányi Boglárka"],

@@ -110,7 +110,7 @@
 
   function open(w){
     var body = w.video
-      ? '<iframe src="'+esc(w.video)+'" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>'
+      ? '<iframe src="'+esc(w.video)+'" title="'+esc(w.title)+'" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>'
       : 'VIDEO COMING SOON';
     mtitle.textContent = '▶ ' + w.title;
     inner.innerHTML = '<div class="frame">'+body+'</div><div class="meta">'+esc(w.role)+(w.year ? ' · '+esc(w.year) : '')+'</div>'+credits(w);
