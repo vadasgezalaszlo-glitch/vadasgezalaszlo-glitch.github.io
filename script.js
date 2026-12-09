@@ -184,7 +184,7 @@
     e.preventDefault();
     title.textContent = '▶ SHOWREEL';
     inner.innerHTML = '<div class="frame reel-frame"><video controls autoplay playsinline preload="auto" src="video/showreel.mp4"></video></div>' +
-      '<div class="meta">VADAS GÉZA LÁSZLÓ – SHOWREEL</div>';
+      '<div class="meta">GÉZA VADAS – SHOWREEL</div>';
     modal.hidden = false; document.body.style.overflow = 'hidden';
   });
 })();
