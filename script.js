@@ -189,7 +189,8 @@
         '<span class="vtime">0:00 / 0:00</span>' +
         '<button class="btn vmute" type="button" aria-label="Mute">SOUND</button>' +
         '<input class="vvol" type="range" min="0" max="100" value="100" aria-label="Volume">' +
-        '<button class="btn vfull" type="button" aria-label="Fullscreen">⛶</button></div></div>';
+        '<button class="btn vfull" type="button" aria-label="Fullscreen">⛶</button>' +
+        '<a class="btn vyt" href="https://www.youtube.com/watch?v='+id+'" target="_blank" rel="noopener">▶ WATCH ON YOUTUBE</a></div></div>';
     } else {
       html = '<div class="frame">' + (w.video
         ? '<iframe src="'+esc(w.video)+'" title="'+esc(w.title)+'" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>'
@@ -578,14 +579,115 @@
     }
   }
 
+  // ---- a név is vágható: lenyomott gombbal végighúzva kettéesik, lehullik, 7 mp múlva kék szellemként visszatér
+  var GHOST = ['#e8f6ff', '#9fdcff', '#4fb4ff', '#2f7dff', '#7ae0ff'];
+  var nameGone = false, nIn = null, nOut = null;
+  function nameRect(){                                                  // a név vásznának téglalapja a játék (alacsony felbontású) koordinátáiban
+    var nc = document.querySelector('#hero h1 .namefx'); if(!nc || !nc.width) return null;
+    var r = nc.getBoundingClientRect(), b = body.getBoundingClientRect();
+    return { el: nc, l: (r.left - b.left) / S, t: (r.top - b.top) / S, r: (r.right - b.left) / S, b: (r.bottom - b.top) / S, R: r, B: b };
+  }
+  function clipSeg(x0, y0, x1, y1, q){                                  // Liang–Barsky: a szakasz téglalapon belüli része
+    var dx = x1 - x0, dy = y1 - y0, t0 = 0, t1 = 1, P = [-dx, dx, -dy, dy], Q = [x0 - q.l, q.r - x0, y0 - q.t, q.b - y0];
+    for(var i = 0; i < 4; i++){
+      if(P[i] === 0){ if(Q[i] < 0) return null; continue; }
+      var t = Q[i] / P[i];
+      if(P[i] < 0){ if(t > t1) return null; if(t > t0) t0 = t; } else { if(t < t0) return null; if(t < t1) t1 = t; }
+    }
+    return [x0 + t0 * dx, y0 + t0 * dy, x0 + t1 * dx, y0 + t1 * dy];
+  }
+  function nameStroke(x0, y0, x1, y1){
+    if(nameGone) return;
+    var q = nameRect(); if(!q) return;
+    var c = clipSeg(x0, y0, x1, y1, q);
+    if(c){ if(!nIn) nIn = [c[0], c[1]]; nOut = [c[2], c[3]]; }
+    var outside = x1 < q.l || x1 > q.r || y1 < q.t || y1 > q.b;
+    if(nIn && outside){
+      // a vágás melyik része esik le: ha a kisebbik fél legalább 30%, kettéesik; különben csak piros találat
+      var Wc = q.R.width, Hc = q.R.height, ax = (nIn[0] - q.l) * S, ay = (nIn[1] - q.t) * S, bx = (nOut[0] - q.l) * S, by = (nOut[1] - q.t) * S;
+      var frac = Math.hypot(bx - ax, by - ay) < 4 ? 0 : area(halfPoly(Wc, Hc, ax, ay, bx, by, 1)) / (Wc * Hc);
+      if(Math.min(frac, 1 - frac) >= .3) cutName(q, nIn, nOut); else hurtName(q, nIn, nOut);
+      nIn = nOut = null;
+    }
+  }
+  function halfPoly(W, H, ax, ay, bx, by, sign){                       // a téglalap egyik fele a vágóegyenes mentén
+    var pts = [[0, 0], [W, 0], [W, H], [0, H]], out = [];
+    function side(p){ return ((bx - ax) * (p[1] - ay) - (by - ay) * (p[0] - ax)) * sign; }
+    for(var i = 0; i < 4; i++){
+      var P = pts[i], Q = pts[(i + 1) % 4], sp = side(P), sq = side(Q);
+      if(sp >= 0) out.push(P);
+      if((sp >= 0) !== (sq >= 0)){ var t = sp / (sp - sq); out.push([P[0] + t * (Q[0] - P[0]), P[1] + t * (Q[1] - P[1])]); }
+    }
+    return out;
+  }
+  function area(poly){ var A = 0; for(var i = 0; i < poly.length; i++){ var P = poly[i], Q = poly[(i + 1) % poly.length]; A += P[0] * Q[1] - Q[0] * P[1]; } return Math.abs(A) / 2; }
+  var RED = ['#ffffff', '#ffb3a8', '#ff5a4a', '#e5392a', '#a8160c'];
+  function hurtName(q, a, b){                                            // kis vágás: pirosan felvillan, megremeg
+    var nc = q.el; nc.classList.remove('hurt'); void nc.offsetWidth; nc.classList.add('hurt');
+    setTimeout(function(){ nc.classList.remove('hurt'); }, 500);
+    burst((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 16, 3, RED); kick();
+  }
+  function dropKicker(){                                                 // a DIRECTING AND CAPTURING MOTION felirat is lezuhan
+    var k = body.querySelector('.kicker'); if(!k) return;
+    var base = getComputedStyle(k).transform; base = base === 'none' ? '' : base + ' ';
+    var o = { y: 0, x: 0, a: 0, vy: -1.5, vx: (Math.random() - .5) * 2, va: (Math.random() - .5) * 1.4 }, last = performance.now(), top = k.offsetTop;
+    k.style.transition = 'none';
+    (function step(now){
+      var dt = Math.min(3, (now - last) / 16.7); last = now;
+      o.vy += .3 * dt; o.y += o.vy * dt; o.x += o.vx * dt; o.a += o.va * dt;
+      k.style.transform = base + 'translate(' + o.x.toFixed(1) + 'px,' + o.y.toFixed(1) + 'px) rotate(' + o.a.toFixed(1) + 'deg)';
+      if(top + o.y < body.clientHeight + 30) requestAnimationFrame(step); else { k.style.visibility = 'hidden'; k.style.transform = ''; }
+    })(last);
+  }
+  function cutName(q, a, b){
+    nameGone = true;
+    var nc = q.el, Wc = q.R.width, Hc = q.R.height;
+    var ax = (a[0] - q.l) * S, ay = (a[1] - q.t) * S, bx = (b[0] - q.l) * S, by = (b[1] - q.t) * S;
+    var len = Math.hypot(bx - ax, by - ay) || 1, nx = -(by - ay) / len, ny = (bx - ax) / len;
+    [1, -1].forEach(function(sg){
+      var poly = halfPoly(Wc, Hc, ax, ay, bx, by, sg); if(poly.length < 3) return;
+      var pc = document.createElement('canvas'); pc.width = nc.width; pc.height = nc.height; pc.getContext('2d').drawImage(nc, 0, 0);
+      var cx = 0, cy = 0; poly.forEach(function(p){ cx += p[0]; cy += p[1]; }); cx /= poly.length; cy /= poly.length;
+      pc.setAttribute('aria-hidden', 'true');
+      pc.style.cssText = 'position:absolute;z-index:2;pointer-events:none;image-rendering:pixelated;left:' + (q.R.left - q.B.left) + 'px;top:' + (q.R.top - q.B.top) +
+        'px;width:' + Wc + 'px;height:' + Hc + 'px;transform-origin:' + cx + 'px ' + cy + 'px;clip-path:polygon(' + poly.map(function(p){ return p[0].toFixed(1) + 'px ' + p[1].toFixed(1) + 'px'; }).join(',') + ')';
+      body.appendChild(pc);
+      var side = ((bx - ax) * (cy - ay) - (by - ay) * (cx - ax)) > 0 ? 1 : -1;      // a vágástól elfelé lökődik
+      var o = { x: 0, y: 0, a: 0, vx: nx * side * (1.5 + Math.random()) + (Math.random() - .5), vy: ny * side * 1.5 - 2.5 - Math.random() * 2, va: side * (.6 + Math.random() * .8) };
+      var last = performance.now();
+      (function fallStep(now){
+        var k = Math.min(3, ((now || performance.now()) - last) / 16.7); last = now || performance.now();   // időalapú: 60 és 120 Hz-en is ugyanolyan gyors
+        o.vy += .3 * k; o.x += o.vx * k; o.y += o.vy * k; o.a += o.va * k;
+        pc.style.transform = 'translate(' + o.x.toFixed(1) + 'px,' + o.y.toFixed(1) + 'px) rotate(' + o.a.toFixed(1) + 'deg)';
+        if(q.R.top - q.B.top + o.y < body.clientHeight + 20) requestAnimationFrame(fallStep); else pc.remove();
+      })();
+    });
+    nc.style.visibility = 'hidden'; setTimeout(dropKicker, 90);
+    for(var t = 0; t <= 1; t += .1) burst(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, 3, 3);
+    burst((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 30, 4.5); kick();
+    setTimeout(respawnName, 7000);
+  }
+  function respawnName(){
+    var nc = document.querySelector('#hero h1 .namefx'); if(!nc){ nameGone = false; return; }
+    nc.style.visibility = ''; nc.classList.remove('ghost'); void nc.offsetWidth; nc.classList.add('ghost');
+    var kk = body.querySelector('.kicker');
+    if(kk){ kk.style.transform = ''; kk.style.visibility = ''; kk.classList.remove('ghost'); void kk.offsetWidth; kk.classList.add('ghost');
+      setTimeout(function(){ kk.classList.remove('ghost'); kk.style.transition = ''; }, 1900); }
+    var q = nameRect();
+    if(q) for(var i = 0; i < 14; i++) burst(q.l + Math.random() * (q.r - q.l), q.t + Math.random() * (q.b - q.t), 3, 1.6, GHOST);
+    kick();
+    setTimeout(function(){ nc.classList.remove('ghost'); nameGone = false; }, 1900);
+  }
+
   function line(x0, y0, x1, y1, fn){                                   // Bresenham, pixelesen
     var dx = Math.abs(x1 - x0), dy = -Math.abs(y1 - y0), sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1, er = dx + dy, e2;
     for(var n = 0; n < 400; n++){ fn(x0, y0); if(x0 === x1 && y0 === y1) break; e2 = 2 * er;
       if(e2 >= dy){ er += dy; x0 += sx; } if(e2 <= dx){ er += dx; y0 += sy; } }
   }
-  function burst(x, y, n, power){
+  function burst(x, y, n, power, pal){
+    pal = pal || COLORS;
     for(var j = 0; j < n; j++) sparks.push({ x: x, y: y, vx: (Math.random() - .5) * power, vy: -Math.random() * power * .8 - .2,
-      life: 16 + Math.random() * 22, age: 0, c: COLORS[(Math.random() * COLORS.length) | 0] });
+      life: 16 + Math.random() * 22, age: 0, c: pal[(Math.random() * pal.length) | 0] });
   }
 
   function frame(now){
@@ -646,7 +748,7 @@
     body.classList.toggle('sword', inside);
     if(inside){
       if(lastX != null){
-        if(pressed) tryCut(lastX, lastY, mx, my);
+        if(pressed){ tryCut(lastX, lastY, mx, my); nameStroke(lastX, lastY, mx, my); }
         var d = Math.hypot(mx - lastX, my - lastY);
         if(d > 2){
           trail.push({ x: mx, y: my, t: performance.now(), brk: false });
@@ -658,8 +760,8 @@
     kick();
   });
   body.addEventListener('pointerleave', release);
-  body.addEventListener('pointerup', function(e){ pressed = false; if(e.pointerType === 'touch') release(); });
-  window.addEventListener('pointerup', function(){ pressed = false; });
+  body.addEventListener('pointerup', function(e){ pressed = false; nIn = nOut = null; if(e.pointerType === 'touch') release(); });
+  window.addEventListener('pointerup', function(){ pressed = false; nIn = nOut = null; });
   body.addEventListener('pointercancel', release);
   body.addEventListener('pointerdown', function(e){                    // kattintás / érintés: nagy vágás + szikraeső
     if(onLink(e)) return;

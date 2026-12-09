@@ -327,3 +327,34 @@ h1{font-size:clamp(2.35rem,9vw,6.3rem)}
 .vbox.fakefs .vbar{background:var(--gray);padding:6px 8px}
 html.fakefs-on,html.fakefs-on body{overflow:hidden}
 .modal-win .titlebar .btns i:nth-child(2){cursor:pointer}
+
+/* WATCH ON YOUTUBE gomb a lejátszó sávjában */
+.vbar .vyt{text-decoration:none;color:#000;white-space:nowrap}
+@media (max-width:560px){.vbar .vyt{flex:1 1 100%;text-align:center}}
+/* a kettévágott név kék szellemként tér vissza */
+h1 .namefx.ghost{animation:nameghost 1.8s steps(18,end) both}
+@keyframes nameghost{
+  0%{opacity:0;transform:translateY(-14px) scale(1.06);filter:grayscale(1) sepia(1) hue-rotate(170deg) saturate(6) brightness(1.8) blur(5px) drop-shadow(0 0 16px #3af)}
+  18%{opacity:.45}
+  28%{opacity:.12}
+  42%{opacity:.6;transform:translateY(-6px) scale(1.03);filter:grayscale(1) sepia(1) hue-rotate(170deg) saturate(6) brightness(1.6) blur(2px) drop-shadow(0 0 14px #3af)}
+  52%{opacity:.25}
+  66%{opacity:.85;transform:translateY(-2px);filter:grayscale(1) sepia(1) hue-rotate(170deg) saturate(5) brightness(1.4) blur(.5px) drop-shadow(0 0 10px #3af)}
+  76%{opacity:.55}
+  100%{opacity:1;transform:none;filter:none}}
+/* kis vágás a néven: piros találat */
+h1 .namefx.hurt{animation:namehurt .45s steps(9,end)}
+@keyframes namehurt{
+  0%{filter:sepia(1) saturate(9) hue-rotate(-45deg) brightness(1.1) drop-shadow(0 0 6px #f22);transform:translateX(-5px)}
+  25%{transform:translateX(5px)}
+  50%{filter:sepia(1) saturate(7) hue-rotate(-45deg) brightness(.95);transform:translateX(-3px)}
+  75%{transform:translateX(2px)}
+  100%{filter:none;transform:none}}
+/* a kicker szellemes visszatérése (a helyzetét nem bántja) */
+.hero-body>.kicker.ghost{animation:kickghost 1.8s steps(18,end) both}
+@keyframes kickghost{
+  0%{opacity:0;filter:grayscale(1) sepia(1) hue-rotate(170deg) saturate(6) brightness(1.8) blur(4px) drop-shadow(0 0 12px #3af)}
+  18%{opacity:.45} 28%{opacity:.12}
+  42%{opacity:.6;filter:grayscale(1) sepia(1) hue-rotate(170deg) saturate(6) brightness(1.6) blur(2px) drop-shadow(0 0 10px #3af)}
+  52%{opacity:.25} 66%{opacity:.85;filter:grayscale(1) sepia(1) hue-rotate(170deg) saturate(5) brightness(1.4) blur(.5px)} 76%{opacity:.55}
+  100%{opacity:1;filter:none}}
