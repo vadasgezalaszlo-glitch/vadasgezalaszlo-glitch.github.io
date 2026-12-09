@@ -454,8 +454,12 @@
     var m = document.createElement('canvas'); m.width = w; m.height = hh; var c = m.getContext('2d');
     c.font = (fpx / S) + 'px ' + cs.fontFamily; c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.fillStyle = '#000';
     var txt = sp.textContent.trim(), asc = c.measureText('H').actualBoundingBoxAscent || fpx / S * .7, tw = c.measureText(txt).width;
-    var sx = Math.max(.8, Math.min(1.2, (w0 / S) / tw));
-    c.save(); c.translate(w / 2, hh / 2 + asc / 2); c.scale(sx, 1); c.fillText(txt, 0, 0); c.restore();
+    // betűköz kézzel, betűnként (a CSS letter-spacing alapján), hogy a betűk ne nyúljanak meg
+    var ls = (parseFloat(cs.letterSpacing) || 0) / S, chars = Array.from(txt), cw = chars.map(function(ch){ return c.measureText(ch).width; });
+    var total = cw.reduce(function(a, b){ return a + b; }, 0) + ls * (chars.length - 1);
+    var sx = Math.max(.9, Math.min(1.1, (w0 / S) / total)), cx = -total / 2;
+    c.save(); c.translate(w / 2, hh / 2 + asc / 2); c.scale(sx, 1); c.textAlign = 'left';
+    chars.forEach(function(ch, k){ c.fillText(ch, cx, 0); cx += cw[k] + ls; }); c.restore();
     var src = c.getImageData(0, 0, w, hh).data, mask = new Uint8Array(w * hh), x, y, i, top = hh, bot = 0;
     for(y = 0; y < hh; y++) for(x = 0; x < w; x++){ if(src[(y * w + x) * 4 + 3] > 110){ mask[y * w + x] = 1; if(y < top) top = y; if(y > bot) bot = y; } }
     cv.width = w; cv.height = hh;

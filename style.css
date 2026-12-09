@@ -263,3 +263,7 @@ h1 .namefx{position:absolute;image-rendering:pixelated;pointer-events:none;max-w
 
 /* NÉVFELIRAT kb. 20%-kal nagyobb */
 h1{font-size:clamp(3.1rem,12vw,8.4rem)}
+
+/* NÉVFELIRAT: nagyobb betűköz; asztali nézetben lejjebb, hogy kevésbé takarja a képet */
+h1{letter-spacing:.07em}
+@media (min-width:768px){.hero-body>.kicker,.hero-body>h1{transform:translateY(clamp(40px,11vh,110px))}}
