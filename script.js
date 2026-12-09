@@ -175,15 +175,34 @@
     var files = ['008','015','019','025','027','029','036','042','044','052'];
     var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
                (navigator.connection && navigator.connection.saveData);
-    var imgs = files.map(function(n, i){
-      var im = new Image(); im.alt = ''; im.decoding = 'async';
-      im.src = 'stills/s' + n + '.jpg'; if(i === 0) im.className = 'on';
-      show.appendChild(im); return im;
-    });
-    var cur = 0;
-    if(!calm) setInterval(function(){
-      imgs[cur].classList.remove('on'); cur = (cur + 1) % imgs.length; imgs[cur].classList.add('on');
-    }, 3000);
+    var cv = document.createElement('canvas'), ctx = cv.getContext('2d'), off = document.createElement('canvas'), octx = off.getContext('2d');
+    show.appendChild(cv);
+    var imgs = files.map(function(n){ var im = new Image(); im.src = 'stills/s' + n + '.jpg'; return im; });
+    var cur = 0, W = 0, H = 0, CELL = 28, busy = false;
+    function cover(c, im){
+      var r = Math.max(W / im.naturalWidth, H / im.naturalHeight), w = im.naturalWidth * r, h = im.naturalHeight * r;
+      c.drawImage(im, (W - w) / 2, (H - h) / 2, w, h);
+    }
+    function size(){
+      W = cv.width = off.width = show.clientWidth; H = cv.height = off.height = show.clientHeight;
+      if(imgs[cur].complete && imgs[cur].naturalWidth) cover(ctx, imgs[cur]);
+    }
+    window.addEventListener('resize', size);
+    imgs[0].onload = size; size();
+    function next(){
+      var nx = (cur + 1) % imgs.length, im = imgs[nx];
+      if(busy || !(im.complete && im.naturalWidth)) return;
+      cover(octx, im);
+      var cols = Math.ceil(W / CELL), rows = Math.ceil(H / CELL), T = 650, t0 = performance.now(), cells = [];
+      for(var y = 0; y < rows; y++) for(var x = 0; x < cols; x++) cells.push({x: x, y: y, at: (y / rows) * 0.7 + Math.random() * 0.3, d: false});
+      busy = true;
+      (function step(now){
+        var p = Math.min(1, (now - t0) / T);
+        cells.forEach(function(c){ if(!c.d && c.at <= p){ c.d = true; ctx.drawImage(off, c.x*CELL, c.y*CELL, CELL, CELL, c.x*CELL, c.y*CELL, CELL, CELL); } });
+        if(p < 1) requestAnimationFrame(step); else { cur = nx; busy = false; }
+      })(t0);
+    }
+    if(!calm) setInterval(next, 3000);
   }
 
   var btn = document.getElementById('reel-btn');
