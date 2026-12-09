@@ -170,10 +170,21 @@
 
 /* SHOWREEL: háttérvideó + teljes lejátszó a gombra */
 (function(){
-  var bg = document.getElementById('bgvid');
-  var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
-             (navigator.connection && navigator.connection.saveData);
-  if(bg && calm){ bg.removeAttribute('autoplay'); bg.pause(); }
+  var show = document.getElementById('bgshow');
+  if(show){
+    var files = ['008','015','019','025','027','029','036','042','044','052'];
+    var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+               (navigator.connection && navigator.connection.saveData);
+    var imgs = files.map(function(n, i){
+      var im = new Image(); im.alt = ''; im.decoding = 'async';
+      im.src = 'stills/s' + n + '.jpg'; if(i === 0) im.className = 'on';
+      show.appendChild(im); return im;
+    });
+    var cur = 0;
+    if(!calm) setInterval(function(){
+      imgs[cur].classList.remove('on'); cur = (cur + 1) % imgs.length; imgs[cur].classList.add('on');
+    }, 3000);
+  }
 
   var btn = document.getElementById('reel-btn');
   var modal = document.getElementById('modal');
