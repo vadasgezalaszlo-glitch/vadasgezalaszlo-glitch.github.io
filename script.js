@@ -21,7 +21,7 @@
     grid.innerHTML = '';
     var n = 0;
     works.forEach(function(w){
-      if(cat !== 'Mind' && w.category !== cat) return;
+      if(cat !== 'All' && w.category !== cat) return;
       n++;
       var a = document.createElement('a');
       a.className = 'card'; a.href = '#munkak';
@@ -33,10 +33,10 @@
       a.addEventListener('click', function(e){e.preventDefault(); open(w);});
       grid.appendChild(a);
     });
-    count.textContent = n + ' TÉTEL';
+    count.textContent = n + (n === 1 ? ' ITEM' : ' ITEMS');
   }
 
-  var cats = ['Mind'];
+  var cats = ['All'];
   works.forEach(function(w){ if(cats.indexOf(w.category) < 0) cats.push(w.category); });
   cats.forEach(function(c,i){
     var b = document.createElement('button');
@@ -51,7 +51,7 @@
   function open(w){
     var body = w.video
       ? '<iframe src="'+esc(w.video)+'" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>'
-      : 'IDE KERÜL A VIDEÓ';
+      : 'VIDEO COMING SOON';
     mtitle.textContent = '▶ ' + w.title;
     inner.innerHTML = '<div class="frame">'+body+'</div><div class="meta">'+esc(w.role)+' · '+esc(w.year)+'</div>';
     modal.hidden = false; document.body.style.overflow = 'hidden';
@@ -61,7 +61,7 @@
   modal.addEventListener('click', function(e){ if(e.target === modal) close(); });
   document.addEventListener('keydown', function(e){ if(e.key === 'Escape') close(); });
 
-  render('Mind');
+  render('All');
 })();
 
 /* ABLAKKEZELŐ: húzás, kicsinyítés, nagyítás, bezárás, tálca */
@@ -98,7 +98,7 @@
   function close(w){ w.classList.remove('max'); w._x = 0; w._y = 0; place(w); minimize(w); }
   function toggleMax(w){ w.classList.toggle('max'); focus(w); }
 
-  var acts = ['min','max','close'], labels = ['Kicsinyítés','Nagyítás','Bezárás'];
+  var acts = ['min','max','close'], labels = ['Minimize','Maximize','Close'];
   Object.keys(wins).forEach(function(id){
     var w = wins[id];
     var btns = w.querySelectorAll('.btns i');
