@@ -306,6 +306,7 @@
 (function(){
   var show = document.getElementById('bgshow');
   if(show){
+    window.GV_CLIPS = ['c01','c02','c03','c04','c05','c06','c07','c08','c09','c10','c11','c12','c13','c14','c15','c16','c17','c18','c19','c20','c21','c22','c23','c24','c25','c26','c27'];   // 7 mp-es részletek a munkákból (clips/)
     var files = ['015','016','019','020','022','024','025','026','027','033','037','052','y02','y04','y07','y08','y09','y10','y11','y12','y13'];
     var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
                (navigator.connection && navigator.connection.saveData);
@@ -337,7 +338,46 @@
         if(p < 1) requestAnimationFrame(step); else { cur = nx; busy = false; }
       })(t0);
     }
-    if(!calm) setInterval(next, 3000);
+    // asztalin videórészletek (clips/), telefonon / adatspórolásnál / kevesebb mozgásnál maradnak a stillek
+    var useVideo = !calm && window.matchMedia('(min-width:768px) and (pointer:fine)').matches && window.GV_CLIPS && window.GV_CLIPS.length > 1;
+    if(useVideo) videoShow(); else if(!calm) setInterval(next, 3000);
+
+    function videoShow(){
+      var list = window.GV_CLIPS.slice();
+      for(var k = list.length - 1; k > 0; k--){ var j = Math.floor(Math.random() * (k + 1)), tmp = list[k]; list[k] = list[j]; list[j] = tmp; }
+      var pos = 0, vids = [mk(), mk()], a = 0, onScreen = true, started = false, swapAt = 0, trans = null, HOLD = 7000;
+      function mk(){ var v = document.createElement('video'); v.muted = true; v.playsInline = true; v.loop = true; v.preload = 'auto';
+        v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); return v; }
+      function load(v){ v.src = 'clips/' + list[pos % list.length] + '.mp4'; pos++; v.load(); }
+      function vcover(v){
+        var vw = v.videoWidth, vh = v.videoHeight; if(!vw) return false;
+        var r = Math.max(W / vw, H / vh), w = vw * r, h = vh * r;
+        octx.drawImage(v, (W - w) / 2, (H - h) / 2, w, h); return true;
+      }
+      load(vids[0]); load(vids[1]);
+      vids[0].addEventListener('playing', function(){ if(!started){ started = true; swapAt = performance.now() + HOLD; } }, { once: true });
+      vids[0].play().catch(function(){});
+      if('IntersectionObserver' in window) new IntersectionObserver(function(es){ onScreen = es[0].isIntersecting;
+        vids.forEach(function(v, i){ if(onScreen && (i === a || trans)) v.play().catch(function(){}); else v.pause(); }); }).observe(show);
+      (function loop(now){
+        requestAnimationFrame(loop);
+        if(!onScreen || document.hidden) return;
+        var A = vids[a], B = vids[1 - a];
+        if(!trans && started && now >= swapAt && B.readyState >= 3){                    // indul az áttűnés a következő részletre
+          B.currentTime = 0; B.play().catch(function(){});
+          var cols = Math.ceil(W / CELL), rows = Math.ceil(H / CELL), cells = [];
+          for(var y = 0; y < rows; y++) for(var x = 0; x < cols; x++) cells.push({x: x, y: y, at: (y / rows) * 0.7 + Math.random() * 0.3});
+          trans = { t0: now, cells: cells };
+        }
+        if(!A.videoWidth) return;
+        vcover(A); ctx.drawImage(off, 0, 0);
+        if(trans){
+          var p = Math.min(1, (now - trans.t0) / 650);
+          if(B.videoWidth && vcover(B)) trans.cells.forEach(function(c){ if(c.at <= p) ctx.drawImage(off, c.x*CELL, c.y*CELL, CELL, CELL, c.x*CELL, c.y*CELL, CELL, CELL); });
+          if(p >= 1){ trans = null; A.pause(); a = 1 - a; swapAt = now + HOLD; load(A); }      // a régi videóba töltjük a következőt
+        }
+      })(performance.now());
+    }
   }
 
   var btn = document.getElementById('reel-btn');
