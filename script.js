@@ -437,7 +437,7 @@
   // a 4. és 5. sáv között éles "horizont"
   var FAMS = window.GV_FAM || [['#8e3a3a'], ['#36598f'], ['#ab6229'], ['#4a7647'], ['#664887']];
   var fam = FAMS[Math.floor(Math.random() * FAMS.length)], base = fam[Math.floor(Math.random() * fam.length)];
-  var LUM = [1, .93, .84, .7, .52, .16, .34, .55, .76, .95], HORIZON = 5;
+  var LUM = [1, .95, .89, .82, .73, .63, .52, .2, .38, .6, .82], HORIZON = 7;   // a sötét csík a betűk alsó harmadában
   function hx(h){ return [parseInt(h.substr(1, 2), 16), parseInt(h.substr(3, 2), 16), parseInt(h.substr(5, 2), 16)]; }
   var B = hx(base);
   var RGB = LUM.map(function(l){                      // sötét → szín → (nem teljesen) fehér
