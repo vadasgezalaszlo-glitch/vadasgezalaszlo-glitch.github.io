@@ -603,23 +603,22 @@
     if(c){ if(!nIn) nIn = [c[0], c[1]]; nOut = [c[2], c[3]]; }
     var outside = x1 < q.l || x1 > q.r || y1 < q.t || y1 > q.b;
     if(nIn && outside){
-      // a vágás melyik része esik le: ha a kisebbik fél legalább 30%, kettéesik; különben csak piros találat
-      var Wc = q.R.width, Hc = q.R.height, ax = (nIn[0] - q.l) * S, ay = (nIn[1] - q.t) * S, bx = (nOut[0] - q.l) * S, by = (nOut[1] - q.t) * S;
-      var frac = Math.hypot(bx - ax, by - ay) < 4 ? 0 : area(halfPoly(Wc, Hc, ax, ay, bx, by, 1)) / (Wc * Hc);
-      if(Math.min(frac, 1 - frac) >= .3) cutName(q, nIn, nOut); else hurtName(q, nIn, nOut);
+      chopName(q, nIn, nOut);                                         // a kisebbik darab leesik, a többi marad
       nIn = nOut = null;
     }
   }
-  function halfPoly(W, H, ax, ay, bx, by, sign){                       // a téglalap egyik fele a vágóegyenes mentén
-    var pts = [[0, 0], [W, 0], [W, H], [0, H]], out = [];
+  function clipPoly(pts, ax, ay, bx, by, sign){                         // konvex sokszög egyik fele a vágóegyenes mentén
+    var out = [];
     function side(p){ return ((bx - ax) * (p[1] - ay) - (by - ay) * (p[0] - ax)) * sign; }
-    for(var i = 0; i < 4; i++){
-      var P = pts[i], Q = pts[(i + 1) % 4], sp = side(P), sq = side(Q);
+    for(var i = 0; i < pts.length; i++){
+      var P = pts[i], Q = pts[(i + 1) % pts.length], sp = side(P), sq = side(Q);
       if(sp >= 0) out.push(P);
       if((sp >= 0) !== (sq >= 0)){ var t = sp / (sp - sq); out.push([P[0] + t * (Q[0] - P[0]), P[1] + t * (Q[1] - P[1])]); }
     }
     return out;
   }
+  function polyCss(poly){ return 'polygon(' + poly.map(function(p){ return (p[0] * 100).toFixed(2) + '% ' + (p[1] * 100).toFixed(2) + '%'; }).join(',') + ')'; }
+  function centroid(poly){ var x = 0, y = 0; poly.forEach(function(p){ x += p[0]; y += p[1]; }); return [x / poly.length, y / poly.length]; }
   function area(poly){ var A = 0; for(var i = 0; i < poly.length; i++){ var P = poly[i], Q = poly[(i + 1) % poly.length]; A += P[0] * Q[1] - Q[0] * P[1]; } return Math.abs(A) / 2; }
   var RED = ['#ffffff', '#ffb3a8', '#ff5a4a', '#e5392a', '#a8160c'];
   function hurtName(q, a, b){                                            // kis vágás: pirosan felvillan, megremeg
@@ -639,33 +638,44 @@
       if(top + o.y < body.clientHeight + 30) requestAnimationFrame(step); else { k.style.visibility = 'hidden'; k.style.transform = ''; }
     })(last);
   }
-  function cutName(q, a, b){
-    nameGone = true;
-    var nc = q.el, Wc = q.R.width, Hc = q.R.height;
-    var ax = (a[0] - q.l) * S, ay = (a[1] - q.t) * S, bx = (b[0] - q.l) * S, by = (b[1] - q.t) * S;
-    var len = Math.hypot(bx - ax, by - ay) || 1, nx = -(by - ay) / len, ny = (bx - ax) / len;
-    [1, -1].forEach(function(sg){
-      var poly = halfPoly(Wc, Hc, ax, ay, bx, by, sg); if(poly.length < 3) return;
-      var pc = document.createElement('canvas'); pc.width = nc.width; pc.height = nc.height; pc.getContext('2d').drawImage(nc, 0, 0);
-      var cx = 0, cy = 0; poly.forEach(function(p){ cx += p[0]; cy += p[1]; }); cx /= poly.length; cy /= poly.length;
-      pc.setAttribute('aria-hidden', 'true');
-      pc.style.cssText = 'position:absolute;z-index:2;pointer-events:none;image-rendering:pixelated;left:' + (q.R.left - q.B.left) + 'px;top:' + (q.R.top - q.B.top) +
-        'px;width:' + Wc + 'px;height:' + Hc + 'px;transform-origin:' + cx + 'px ' + cy + 'px;clip-path:polygon(' + poly.map(function(p){ return p[0].toFixed(1) + 'px ' + p[1].toFixed(1) + 'px'; }).join(',') + ')';
-      body.appendChild(pc);
-      var side = ((bx - ax) * (cy - ay) - (by - ay) * (cx - ax)) > 0 ? 1 : -1;      // a vágástól elfelé lökődik
-      var o = { x: 0, y: 0, a: 0, vx: nx * side * (1.5 + Math.random()) + (Math.random() - .5), vy: ny * side * 1.5 - 2.5 - Math.random() * 2, va: side * (.6 + Math.random() * .8) };
-      var last = performance.now();
-      (function fallStep(now){
-        var k = Math.min(3, ((now || performance.now()) - last) / 16.7); last = now || performance.now();   // időalapú: 60 és 120 Hz-en is ugyanolyan gyors
-        o.vy += .3 * k; o.x += o.vx * k; o.y += o.vy * k; o.a += o.va * k;
-        pc.style.transform = 'translate(' + o.x.toFixed(1) + 'px,' + o.y.toFixed(1) + 'px) rotate(' + o.a.toFixed(1) + 'deg)';
-        if(q.R.top - q.B.top + o.y < body.clientHeight + 20) requestAnimationFrame(fallStep); else pc.remove();
-      })();
-    });
-    nc.style.visibility = 'hidden'; setTimeout(dropKicker, 90);
-    for(var t = 0; t <= 1; t += .1) burst(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, 3, 3);
-    burst((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 30, 4.5); kick();
-    setTimeout(respawnName, 7000);
+  var namePoly = null;                                                  // a névből még megmaradt rész (0..1 koordinátákban)
+  function spawnPiece(q, poly, dx, dy){                                 // egy levágott darab, ami lehullik
+    var nc = q.el, Wc = q.R.width, Hc = q.R.height, c = centroid(poly);
+    var pc = document.createElement('canvas'); pc.width = nc.width; pc.height = nc.height; pc.getContext('2d').drawImage(nc, 0, 0);
+    pc.setAttribute('aria-hidden', 'true');
+    pc.style.cssText = 'position:absolute;z-index:2;pointer-events:none;image-rendering:pixelated;left:' + (q.R.left - q.B.left) + 'px;top:' + (q.R.top - q.B.top) +
+      'px;width:' + Wc + 'px;height:' + Hc + 'px;transform-origin:' + (c[0] * 100) + '% ' + (c[1] * 100) + '%;clip-path:' + polyCss(poly);
+    body.appendChild(pc);
+    var o = { x: 0, y: 0, a: 0, vx: dx * (1.5 + Math.random()) + (Math.random() - .5), vy: dy * 1.5 - 2.2 - Math.random() * 1.8, va: (dx >= 0 ? 1 : -1) * (.6 + Math.random() * .8) };
+    var last = performance.now();
+    (function fallStep(now){
+      var k = Math.min(3, ((now || performance.now()) - last) / 16.7); last = now || performance.now();   // időalapú: 60 és 120 Hz-en is ugyanolyan gyors
+      o.vy += .3 * k; o.x += o.vx * k; o.y += o.vy * k; o.a += o.va * k;
+      pc.style.transform = 'translate(' + o.x.toFixed(1) + 'px,' + o.y.toFixed(1) + 'px) rotate(' + o.a.toFixed(1) + 'deg)';
+      if(q.R.top - q.B.top + o.y < body.clientHeight + 20) requestAnimationFrame(fallStep); else pc.remove();
+    })();
+  }
+  function chopName(q, a, b){
+    var nc = q.el, w = q.r - q.l, h = q.b - q.t;
+    var au = (a[0] - q.l) / w, av = (a[1] - q.t) / h, bu = (b[0] - q.l) / w, bv = (b[1] - q.t) / h;
+    var cur = namePoly || [[0, 0], [1, 0], [1, 1], [0, 1]];
+    var A = clipPoly(cur, au, av, bu, bv, 1), B = clipPoly(cur, au, av, bu, bv, -1), aA = A.length > 2 ? area(A) : 0, aB = B.length > 2 ? area(B) : 0;
+    if(Math.hypot(b[0] - a[0], b[1] - a[1]) < 2 || aA < .004 || aB < .004){ hurtName(q, a, b); return; }   // nem vágott le semmit: csak találat
+    var small = aA < aB ? A : B, big = small === A ? B : A, cs = centroid(small), cb = centroid(big);
+    var dx = (cs[0] - cb[0]) * w, dy = (cs[1] - cb[1]) * h, dl = Math.hypot(dx, dy) || 1;
+    spawnPiece(q, small, dx / dl, dy / dl);                                 // mindig a kisebbik darab esik le
+    for(var t = 0; t <= 1; t += .1) burst(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, 2, 2.6);
+    if(1 - area(big) >= .3){                                                // már legalább 30% lekerült: a maradék is lezuhan a felirattal
+      nameGone = true; namePoly = null;
+      spawnPiece(q, big, -dx / dl * .5, 0);
+      nc.style.visibility = 'hidden'; nc.style.clipPath = ''; setTimeout(dropKicker, 90);
+      burst((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 30, 4.5);
+      setTimeout(respawnName, 7000);
+    } else {
+      namePoly = big; nc.style.clipPath = polyCss(big);
+      hurtName(q, a, b);
+    }
+    kick();
   }
   function respawnName(){
     var nc = document.querySelector('#hero h1 .namefx'); if(!nc){ nameGone = false; return; }
