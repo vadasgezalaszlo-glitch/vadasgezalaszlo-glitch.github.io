@@ -344,7 +344,19 @@
 
     function videoShow(){
       var list = window.GV_CLIPS.slice();
-      for(var k = list.length - 1; k > 0; k--){ var j = Math.floor(Math.random() * (k + 1)), tmp = list[k]; list[k] = list[j]; list[j] = tmp; }
+      // véletlen sorrend, de ugyanabból a munkából két részlet között legalább 5 másik jön (körbeérve is)
+      var SRC = [1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 10, 10, 11, 11, 12, 12, 13, 13, 14, 14], GAP = 5;
+      function src(c){ return SRC[parseInt(c.slice(1), 10) - 1]; }
+      function ok(seq){ for(var i = 0; i < seq.length; i++) for(var d = 1; d <= GAP; d++) if(src(seq[i]) === src(seq[(i + d) % seq.length])) return false; return true; }
+      for(var tries = 0; tries < 400; tries++){
+        var pool = list.slice(), seq = [];
+        while(pool.length){
+          var cand = pool.filter(function(c){ return seq.slice(-GAP).every(function(q){ return src(q) !== src(c); }); });
+          if(!cand.length) break;
+          var pick = cand[Math.floor(Math.random() * cand.length)]; seq.push(pick); pool.splice(pool.indexOf(pick), 1);
+        }
+        if(!pool.length && ok(seq)){ list = seq; break; }
+      }
       var pos = 0, vids = [mk(), mk()], a = 0, onScreen = true, started = false, swapAt = 0, trans = null, HOLD = 7000;
       function mk(){ var v = document.createElement('video'); v.muted = true; v.playsInline = true; v.loop = true; v.preload = 'auto';
         v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); return v; }
