@@ -1,5 +1,15 @@
 (function(){
   var works = window.WORKS || [];
+  // Minden betöltéskor más a sorrend, de a két TELEHOLD klip mindig az első öt között van valahol
+  (function(){
+    var tel = works.filter(function(w){ return /^TELEHOLD/i.test(w.title); });
+    var rest = works.filter(function(w){ return !/^TELEHOLD/i.test(w.title); });
+    for(var i = rest.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)), t = rest[i]; rest[i] = rest[j]; rest[j] = t; }
+    var slots = [0, 1, 2, 3, 4].sort(function(){ return Math.random() - .5; }).slice(0, tel.length).sort(function(a, b){ return a - b; });
+    tel.sort(function(){ return Math.random() - .5; });
+    slots.forEach(function(p, k){ rest.splice(Math.min(p, rest.length), 0, tel[k]); });
+    works = rest;
+  })();
   var grid = document.getElementById('grid');
   var filters = document.getElementById('filters');
   var modal = document.getElementById('modal');
@@ -233,7 +243,7 @@
   var g = cv.getContext('2d'); body.appendChild(cv);
   var W = 0, H = 0;
   function size(){ W = cv.width = Math.ceil(body.clientWidth / S); H = cv.height = Math.ceil(body.clientHeight / S); }
-  size(); window.addEventListener('resize', size);
+  size(); window.addEventListener('resize', function(){ size(); if(fall){ fall.rest = false; fall.done = false; } kick(); });
 
   // kard sprite: a hegye a (0,0), a penge jobbra-lefelé nyúlik, ott a markolat
   var spr = [], i, k;
@@ -250,8 +260,53 @@
   }
 
   var mx = 0, my = 0, inside = false, lastX = null, lastY = null, running = false;
-  var sparks = [], trail = [];
+  var sparks = [], trail = [], pvx = 0, pvy = 0;
   var COLORS = ['#ffffff', '#fff2a0', '#ffd23a', '#ff9a1f', '#ff5a1f'];
+
+  // a kard sprite egy külön vásznon, hogy forgatható legyen (pixeles, nem simított)
+  var sc = document.createElement('canvas'); sc.width = sc.height = 24;
+  (function(){ var c = sc.getContext('2d'), n, dx, dy, q;
+    for(n = 0; n < spr.length; n++){ q = spr[n]; c.fillStyle = '#000';
+      for(dx = -1; dx <= 1; dx++) for(dy = -1; dy <= 1; dy++) c.fillRect(3 + q[0] + dx, 3 + q[1] + dy, 1, 1); }
+    for(n = 0; n < spr.length; n++){ q = spr[n]; c.fillStyle = q[2]; c.fillRect(3 + q[0], 3 + q[1], 1, 1); }
+  })();
+  var fall = null, FLAT = [-Math.PI / 4, Math.PI * 3 / 4];
+  function platforms(){
+    var r = body.getBoundingClientRect(), out = [];
+    Array.prototype.forEach.call(body.querySelectorAll('.row .btn'), function(b){
+      var q = b.getBoundingClientRect();
+      out.push({ el: b, l: (q.left - r.left) / S, r: (q.right - r.left) / S, t: (q.top - r.top) / S });
+    });
+    return out;
+  }
+  function hit(el){ el.classList.remove('hit'); void el.offsetWidth; el.classList.add('hit'); setTimeout(function(){ el.classList.remove('hit'); }, 520); }
+  function stepFall(){
+    var f = fall, R = 6, i, p, ground = H - 2, prevBottom = f.y + R;
+    if(!f.rest){
+      f.vy += .32; f.vx *= .995; f.x += f.vx; f.y += f.vy; f.ang += f.va;
+      if(f.x < R){ f.x = R; f.vx = Math.abs(f.vx) * .5; } if(f.x > W - R){ f.x = W - R; f.vx = -Math.abs(f.vx) * .5; }
+      var surf = null, ps = platforms();
+      for(i = 0; i < ps.length; i++){ p = ps[i];
+        if(f.vy > 0 && f.x > p.l - 2 && f.x < p.r + 2 && prevBottom <= p.t + 3 && f.y + R >= p.t){ surf = p; break; } }
+      var top = surf ? surf.t : ground;
+      if(surf || f.y + R >= ground){
+        f.y = top - R; f.ground = top;
+        if(surf) hit(surf.el);
+        var v = Math.abs(f.vy);
+        burst(f.x, top - 1, Math.min(18, 4 + (v * 2.5 | 0)), 2 + Math.min(v * .5, 3));
+        if(v > 1.6){ f.vy = -v * .38; f.vx *= .7; f.va = (Math.random() - .5) * .5; } else { f.rest = true; f.vy = f.vx = f.va = 0; }
+      }
+    } else {
+      var best = FLAT[0], bd = 9, d, k;
+      for(k = 0; k < 2; k++){ d = ((FLAT[k] - f.ang + Math.PI * 3) % (Math.PI * 2)) - Math.PI; if(Math.abs(d) < Math.abs(bd)) { bd = d; best = FLAT[k]; } }
+      f.ang += bd * .22; f.y += ((f.ground - 3) - f.y) * .3;
+      if(Math.abs(bd) < .02 && Math.abs((f.ground - 3) - f.y) < .3){ f.ang = f.ang + bd; f.y = f.ground - 3; f.done = true; }
+    }
+  }
+  function drawFall(){
+    g.save(); g.translate(Math.round(fall.x), Math.round(fall.y)); g.rotate(fall.ang);
+    g.imageSmoothingEnabled = false; g.drawImage(sc, -12, -12); g.restore();
+  }
 
   function line(x0, y0, x1, y1, fn){                                   // Bresenham, pixelesen
     var dx = Math.abs(x1 - x0), dy = -Math.abs(y1 - y0), sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1, er = dx + dy, e2;
@@ -281,8 +336,9 @@
       a = 1 - p.age / p.life; px(p.x, p.y, p.c, a); px(p.x + 1, p.y, p.c, a); px(p.x, p.y + 1, p.c, a); px(p.x + 1, p.y + 1, p.c, a * .7);
     }
     g.globalAlpha = 1;
+    if(fall){ if(!fall.done) stepFall(); drawFall(); }
     if(inside) drawSword(mx, my);
-    if(inside || sparks.length || trail.length) requestAnimationFrame(frame); else running = false;
+    if(inside || sparks.length || trail.length || (fall && !fall.done)) requestAnimationFrame(frame); else running = false;
   }
   function kick(){ if(!running){ running = true; requestAnimationFrame(frame); } }
 
@@ -292,6 +348,8 @@
     var r = body.getBoundingClientRect();
     mx = Math.floor((e.clientX - r.left) / S); my = Math.floor((e.clientY - r.top) / S);
     inside = !onLink(e);
+    if(inside && fall){ burst(fall.x, fall.y, 14, 2.6); fall = null; }       // újra felvetted a kardot
+    if(lastX != null){ pvx = mx - lastX; pvy = my - lastY; }
     body.classList.toggle('sword', inside);
     if(inside){
       if(lastX != null){
@@ -306,7 +364,13 @@
     kick();
   });
   body.addEventListener('pointerleave', function(){
+    if(inside){                                                       // elhagytad a játékteret: a kard leesik
+      fall = { x: Math.max(7, Math.min(W - 7, mx + 9)), y: Math.max(7, Math.min(H - 7, my + 9)),
+               vx: Math.max(-4, Math.min(4, pvx * .4)), vy: Math.max(-5, Math.min(2, pvy * .3)),
+               ang: 0, va: (pvx >= 0 ? 1 : -1) * (.08 + Math.random() * .12), rest: false, done: false, ground: H - 2 };
+    }
     inside = false; lastX = lastY = null; body.classList.remove('sword'); if(trail.length) trail[trail.length - 1].brk = true;
+    kick();
   });
   body.addEventListener('pointerdown', function(e){                    // kattintás: nagy vágás + szikraeső
     if(onLink(e) || (e.pointerType && e.pointerType !== 'mouse')) return;
@@ -314,4 +378,48 @@
     for(var q = 0; q <= len; q++) trail.push({ x: mx - 7 + q, y: my - 7 + q, t: now + q * 8, brk: q === 0 });
     burst(mx, my, 22, 3.4); kick();
   });
+})();
+
+/* NÉVFELIRAT: pixel art króm (alacsony felbontású vászon, éles pixelek, kontúr, dithering) */
+(function(){
+  var h = document.querySelector('#hero h1'), sp = h && h.querySelector('span');
+  if(!sp || !document.createElement('canvas').getContext) return;
+  var cv = document.createElement('canvas'); cv.className = 'namefx'; cv.setAttribute('aria-hidden', 'true'); h.appendChild(cv);
+  // króm sávok fentről lefelé; a 4. és 5. sor között éles "horizont"
+  var PAL = ['#ffffff', '#eef3f8', '#d6e0ea', '#aebccb', '#7f8e9c', '#2b3640', '#56697b', '#8ea1b3', '#c6d3df', '#f4f8fb'], HORIZON = 5;
+  var RGB = PAL.map(function(c){ return [parseInt(c.substr(1, 2), 16), parseInt(c.substr(3, 2), 16), parseInt(c.substr(5, 2), 16)]; });
+  var BAYER = [[0, 2], [3, 1]], P = 3;
+
+  function draw(){
+    var cs = getComputedStyle(sp), fpx = parseFloat(cs.fontSize), w0 = sp.offsetWidth, h0 = sp.offsetHeight;
+    if(!w0 || !h0) return;
+    var S = Math.max(2, Math.round(fpx / 26)), w = Math.ceil(w0 / S) + P * 2, hh = Math.ceil(h0 / S) + P * 2;
+    var m = document.createElement('canvas'); m.width = w; m.height = hh; var c = m.getContext('2d');
+    c.font = (fpx / S) + 'px ' + cs.fontFamily; c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.fillStyle = '#000';
+    var txt = sp.textContent.trim(), asc = c.measureText('H').actualBoundingBoxAscent || fpx / S * .7, tw = c.measureText(txt).width;
+    var sx = Math.max(.8, Math.min(1.2, (w0 / S) / tw));
+    c.save(); c.translate(w / 2, hh / 2 + asc / 2); c.scale(sx, 1); c.fillText(txt, 0, 0); c.restore();
+    var src = c.getImageData(0, 0, w, hh).data, mask = new Uint8Array(w * hh), x, y, i, top = hh, bot = 0;
+    for(y = 0; y < hh; y++) for(x = 0; x < w; x++){ if(src[(y * w + x) * 4 + 3] > 110){ mask[y * w + x] = 1; if(y < top) top = y; if(y > bot) bot = y; } }
+    cv.width = w; cv.height = hh;
+    cv.style.width = (w * S) + 'px'; cv.style.height = (hh * S) + 'px';
+    cv.style.left = (sp.offsetLeft - P * S) + 'px'; cv.style.top = (sp.offsetTop - P * S) + 'px';
+    var g = cv.getContext('2d'), out = g.createImageData(w, hh), o = out.data, dx, dy, nx, ny;
+    function put(px, py, r, gg, b, a){ if(px < 0 || py < 0 || px >= w || py >= hh) return; var k = (py * w + px) * 4; o[k] = r; o[k + 1] = gg; o[k + 2] = b; o[k + 3] = a; }
+    for(y = 0; y < hh; y++) for(x = 0; x < w; x++){ if(!mask[y * w + x]) continue;      // kontúr + lecsúszó árnyék
+      for(dy = -1; dy <= 1; dy++) for(dx = -1; dx <= 1; dx++){ nx = x + dx; ny = y + dy; if(nx >= 0 && ny >= 0 && nx < w && ny < hh && !mask[ny * w + nx]) put(nx, ny, 5, 8, 11, 255); }
+      put(x + 2, y + 2, 5, 8, 11, 150);
+    }
+    for(y = 0; y < hh; y++) for(x = 0; x < w; x++){ if(!mask[y * w + x]) continue;
+      var f = (y - top) / (bot - top + 1) * PAL.length, idx = Math.floor(f), fr = f - idx;
+      if(fr > .5 && idx + 1 < PAL.length && idx + 1 !== HORIZON && (fr - .5) * 2 > (BAYER[y % 2][x % 2] + .5) / 4) idx++;   // dither a sávhatáron
+      idx = Math.max(0, Math.min(PAL.length - 1, idx)); put(x, y, RGB[idx][0], RGB[idx][1], RGB[idx][2], 255);
+    }
+    g.putImageData(out, 0, 0);
+    h.classList.add('px');
+  }
+  var t; window.addEventListener('resize', function(){ clearTimeout(t); t = setTimeout(draw, 120); });
+  var go = function(){ draw(); };
+  if(document.fonts && document.fonts.load) document.fonts.load('40px "Pirata One"', 'GÉZA VADAS').then(go, go); else go();
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(go);
 })();

@@ -244,3 +244,11 @@ h2,.card h3,.titlebar .t,.insta .im,.start .m{letter-spacing:.06em}
 .hero-body>.fx{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none;image-rendering:pixelated}
 .hero-body.sword,.hero-body.sword *{cursor:none}
 .hero-body a,.hero-body button,.hero-body .btn{cursor:pointer}
+
+/* gombok: a lehulló kard "megütötte" őket */
+.hero-body>.row .btn.hit{animation:bonk .5s ease-out}
+@keyframes bonk{0%{transform:none}18%{transform:translateY(4px) rotate(-1.6deg)}42%{transform:translateY(-1px) rotate(1.1deg)}68%{transform:translateY(2px) rotate(-.5deg)}100%{transform:none}}
+
+/* NÉVFELIRAT pixel art króm: a vászon veszi át a szöveg helyét */
+h1.px span{color:transparent;-webkit-text-fill-color:transparent;background:none;filter:none;animation:none;text-shadow:none}
+h1 .namefx{position:absolute;image-rendering:pixelated;pointer-events:none;max-width:none}
