@@ -172,13 +172,13 @@
 (function(){
   var show = document.getElementById('bgshow');
   if(show){
-    var files = ['008','015','019','025','027','029','036','042','044','052'];
+    var files = ['008','y01','015','y02','019','y03','025','y04','027','y05','029','y06','036','y07','042','044','052'];
     var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
                (navigator.connection && navigator.connection.saveData);
     var cv = document.createElement('canvas'), ctx = cv.getContext('2d'), off = document.createElement('canvas'), octx = off.getContext('2d');
     show.appendChild(cv);
-    var imgs = files.map(function(n){ var im = new Image(); im.src = 'stills/s' + n + '.jpg'; return im; });
-    var cur = 0, W = 0, H = 0, CELL = 28, busy = false;
+    var imgs = files.map(function(n){ var im = new Image(); im.src = 'stills/' + (n.charAt(0) === 'y' ? '' : 's') + n + '.jpg'; return im; });
+    var cur = 0, W = 0, H = 0, CELL = 18, busy = false;
     function cover(c, im){
       var r = Math.max(W / im.naturalWidth, H / im.naturalHeight), w = im.naturalWidth * r, h = im.naturalHeight * r;
       c.drawImage(im, (W - w) / 2, (H - h) / 2, w, h);
