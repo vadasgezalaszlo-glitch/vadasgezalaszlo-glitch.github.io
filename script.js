@@ -49,12 +49,21 @@
     filters.appendChild(b);
   });
 
+  function credits(w){
+    if(!w.credits) return '';
+    var h = '<dl class="credits">';
+    w.credits.forEach(function(c){ h += '<dt>'+esc(c[0])+'</dt><dd>'+esc(c[1])+'</dd>'; });
+    h += '</dl>';
+    if(w.note) h += '<p class="note">'+esc(w.note)+'</p>';
+    return h;
+  }
+
   function open(w){
     var body = w.video
       ? '<iframe src="'+esc(w.video)+'" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>'
       : 'VIDEO COMING SOON';
     mtitle.textContent = '▶ ' + w.title;
-    inner.innerHTML = '<div class="frame">'+body+'</div><div class="meta">'+esc(w.role)+(w.year ? ' · '+esc(w.year) : '')+'</div>';
+    inner.innerHTML = '<div class="frame">'+body+'</div><div class="meta">'+esc(w.role)+(w.year ? ' · '+esc(w.year) : '')+'</div>'+credits(w);
     modal.hidden = false; document.body.style.overflow = 'hidden';
   }
   function close(){ modal.hidden = true; inner.innerHTML = ''; document.body.style.overflow = ''; }

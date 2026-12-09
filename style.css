@@ -172,3 +172,12 @@ h2{font-family:var(--disp);font-weight:400;font-size:clamp(2rem,6vw,3.4rem);line
     linear-gradient(180deg,rgba(5,8,11,.35),rgba(5,8,11,.1) 40%,rgba(5,8,11,.55))}
 .hero-body>*:not(.bgvid){position:relative;z-index:1}
 .reel-frame video{width:100%;height:100%;background:#000;display:block}
+
+/* KREDITEK a lejátszó ablakban */
+.modal-win{max-height:calc(100vh - 32px);overflow:auto}
+.credits{display:grid;grid-template-columns:max-content 1fr;gap:3px 22px;margin:12px 2px 0;padding-top:10px;border-top:1px solid var(--lo);font-size:.95rem}
+.credits dt,.credits dd,.note{background-image:var(--chrome-dk);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(1px 1px 0 rgba(255,255,255,.7))}
+.credits dt{font-weight:800;letter-spacing:.04em}
+.note{margin:12px 2px 2px;font-size:.85rem}
+@media(max-width:560px){.credits{grid-template-columns:1fr;gap:0}.credits dd{margin-bottom:6px}}

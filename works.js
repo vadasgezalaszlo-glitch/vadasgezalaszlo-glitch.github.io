@@ -4,11 +4,37 @@
 //   "https://player.vimeo.com/video/123456789"
 //   "https://www.youtube.com/embed/VIDEO_ID"
 // image: path to a still, e.g. "img/project1.jpg" (leave empty for a coloured placeholder)
+// credits: optional list of ["Role","Name"] pairs, shown under the video; note: optional extra line
 // category: "Directing" or "Cinematography" (or both: ["Directing","Cinematography"])
 window.WORKS = [
   { title: "girlhood & laurie. & Indigo – posztmodern fiúk", year: "", role: "Director, DoP, Post", category: ["Directing","Cinematography"],
     video: "https://www.youtube-nocookie.com/embed/1_P72kalqAU?autoplay=1&rel=0",
     image: "https://i.ytimg.com/vi/1_P72kalqAU/hqdefault.jpg", c1: "#1c2f3a", c2: "#0c0f11" },
+  { title: "TELEHOLD – Hallucinálok", year: 2026, role: "Director, DoP, Color, Edit", category: ["Directing","Cinematography"],
+    video: "https://www.youtube-nocookie.com/embed/xG9aC24NJiQ?autoplay=1&rel=0",
+    image: "https://i.ytimg.com/vi/xG9aC24NJiQ/hqdefault.jpg", c1: "#2c2a3d", c2: "#0d0d11",
+    credits: [
+      ["Music", "TELEHOLD"],
+      ["Lyrics", "Keszei Emma"],
+      ["Master", "Somody Áron"],
+      ["Director", "Vadas Géza László"],
+      ["Director of Photography", "Vadas Géza László"],
+      ["Color", "Vadas Géza László"],
+      ["Edit", "Vadas Géza László"],
+      ["Production Manager", "Fejes Fanni"],
+      ["Camera", "Kiss Soma"],
+      ["Gaffer", "Schaffer Gábor"],
+      ["Costume Designer", "Rudolf Adrienn"],
+      ["Costume Designer Assistant", "Luke Mcpadden Campbell"],
+      ["Set Decoration", "Qian Vera, Susla Luca"],
+      ["Make-up", "Megulesz Ticia, Dobai Brigitta"],
+      ["Video", "Till Félix"],
+      ["Photo", "Fejes Kristóf"],
+      ["PA", "Szabó Lilla"],
+      ["Location", "Hotel Amadeus"],
+      ["Cast", "Nemes Noémi, Simon Mirjam, Zsila Zsuzsanna, Kovács Ákos Dadan, Sean Mcpadden Campbell"]
+    ],
+    note: "Audio and video recording realised with the support of NKA and the Hangfoglaló Program. Self-published, 2026." },
   { title: "First Project Title", year: 2025, role: "Director, DoP", category: "Directing",       video: "", image: "", c1: "#3a2a1c", c2: "#0f0e0d" },
   { title: "Second Project",      year: 2025, role: "DoP",           category: "Cinematography",  video: "", image: "", c1: "#1c2f3a", c2: "#0c0f11" },
   { title: "Third Project",       year: 2024, role: "Director",      category: "Directing",       video: "", image: "", c1: "#3a1c26", c2: "#110c0e" },
