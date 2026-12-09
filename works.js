@@ -4,8 +4,11 @@
 //   "https://player.vimeo.com/video/123456789"
 //   "https://www.youtube.com/embed/VIDEO_ID"
 // image: path to a still, e.g. "img/project1.jpg" (leave empty for a coloured placeholder)
-// category: "Directing" or "Cinematography"
+// category: "Directing" or "Cinematography" (or both: ["Directing","Cinematography"])
 window.WORKS = [
+  { title: "girlhood & laurie. & Indigo – posztmodern fiúk", year: "", role: "Director, DoP, Post", category: ["Directing","Cinematography"],
+    video: "https://www.youtube-nocookie.com/embed/1_P72kalqAU?autoplay=1&rel=0",
+    image: "https://i.ytimg.com/vi/1_P72kalqAU/hqdefault.jpg", c1: "#1c2f3a", c2: "#0c0f11" },
   { title: "First Project Title", year: 2025, role: "Director, DoP", category: "Directing",       video: "", image: "", c1: "#3a2a1c", c2: "#0f0e0d" },
   { title: "Second Project",      year: 2025, role: "DoP",           category: "Cinematography",  video: "", image: "", c1: "#1c2f3a", c2: "#0c0f11" },
   { title: "Third Project",       year: 2024, role: "Director",      category: "Directing",       video: "", image: "", c1: "#3a1c26", c2: "#110c0e" },

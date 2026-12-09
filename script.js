@@ -21,7 +21,7 @@
     grid.innerHTML = '';
     var n = 0;
     works.forEach(function(w){
-      if(cat !== 'All' && w.category !== cat) return;
+      if(cat !== 'All' && [].concat(w.category).indexOf(cat) < 0) return;
       n++;
       var a = document.createElement('a');
       a.className = 'card'; a.href = '#munkak';
@@ -37,7 +37,7 @@
   }
 
   var cats = ['All'];
-  works.forEach(function(w){ if(cats.indexOf(w.category) < 0) cats.push(w.category); });
+  works.forEach(function(w){ [].concat(w.category).forEach(function(k){ if(cats.indexOf(k) < 0) cats.push(k); }); });
   cats.forEach(function(c,i){
     var b = document.createElement('button');
     var m = document.createElement('span'); m.className = 'm'; m.textContent = c; b.appendChild(m);
@@ -54,7 +54,7 @@
       ? '<iframe src="'+esc(w.video)+'" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>'
       : 'VIDEO COMING SOON';
     mtitle.textContent = '▶ ' + w.title;
-    inner.innerHTML = '<div class="frame">'+body+'</div><div class="meta">'+esc(w.role)+' · '+esc(w.year)+'</div>';
+    inner.innerHTML = '<div class="frame">'+body+'</div><div class="meta">'+esc(w.role)+(w.year ? ' · '+esc(w.year) : '')+'</div>';
     modal.hidden = false; document.body.style.overflow = 'hidden';
   }
   function close(){ modal.hidden = true; inner.innerHTML = ''; document.body.style.overflow = ''; }
