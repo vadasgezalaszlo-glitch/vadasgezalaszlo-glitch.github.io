@@ -229,3 +229,9 @@ h2,.card h3,.titlebar .t,.insta .im,.drop,.kicker{
 .hero-body>.row{position:absolute;left:14px;right:14px;bottom:12px;margin:0;gap:10px;
   justify-content:space-between;align-items:flex-end;flex-wrap:nowrap;pointer-events:none}
 .hero-body>.row .btn{pointer-events:auto}
+
+/* Nagyobb betűköz a kontúros szövegeknél, hogy ne folyjanak össze */
+.m,.kicker,.sub,.status span,.tray,.card .info,.facts li,.lead,.paper p:not(.lead),.meta,
+.credits dt,.credits dd,.note,.menubar a{letter-spacing:.08em}
+h2,.card h3,.titlebar .t,.insta .im,.start .m{letter-spacing:.06em}
+.credits{gap:4px 24px}
