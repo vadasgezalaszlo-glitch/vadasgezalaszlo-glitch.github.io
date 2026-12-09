@@ -40,7 +40,8 @@
   works.forEach(function(w){ if(cats.indexOf(w.category) < 0) cats.push(w.category); });
   cats.forEach(function(c,i){
     var b = document.createElement('button');
-    b.textContent = c; if(i===0) b.className = 'on';
+    var m = document.createElement('span'); m.className = 'm'; m.textContent = c; b.appendChild(m);
+    if(i===0) b.className = 'on';
     b.addEventListener('click', function(){
       Array.prototype.forEach.call(filters.children,function(x){x.classList.remove('on')});
       b.classList.add('on'); render(c);
