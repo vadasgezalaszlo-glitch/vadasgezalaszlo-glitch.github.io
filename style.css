@@ -165,7 +165,8 @@ h2{font-family:var(--disp);font-weight:400;font-size:clamp(2rem,6vw,3.4rem);line
 
 /* HÁTTÉRVIDEÓ (showreel), enyhe blurrel */
 .bgvid{position:absolute;inset:-6px;width:calc(100% + 12px);height:calc(100% + 12px);object-fit:cover;z-index:0;
-  filter:blur(3px) brightness(.62) saturate(1.1)}
+  transform:scale(1.36);  /* kinagyítva: a forrás ~12% letterboxa kívül esik */
+  filter:blur(.8px) brightness(.66) saturate(1.1)}
 .hero-body::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
   background:radial-gradient(75% 65% at 50% 45%,rgba(5,8,11,.45) 0%,rgba(5,8,11,.15) 70%),
     linear-gradient(180deg,rgba(5,8,11,.35),rgba(5,8,11,.1) 40%,rgba(5,8,11,.55))}
