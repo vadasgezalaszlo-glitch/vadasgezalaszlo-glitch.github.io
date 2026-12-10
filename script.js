@@ -516,6 +516,7 @@
       else { o.vy += .32; o.vx *= .995; }
       o.x += o.vx; o.y += o.vy; o.ang += o.kind === 'item' ? o.va * .4 : o.va;
       if(o.x < R){ o.x = R; o.vx = Math.abs(o.vx) * .5; } if(o.x > W - R){ o.x = W - R; o.vx = -Math.abs(o.vx) * .5; }
+      if(o.kind === 'item') return;                                      // a tárgyak nem érnek földet: kiesnek a képből
       var top = null, el = null;
       for(j = 0; j < PL.length; j++){ p = PL[j];
         if(o.vy > 0 && o.x > p.l - 2 && o.x < p.r + 2 && prevBottom <= p.t + 3 && o.y + R >= p.t){ top = p.t; el = p.el; break; } }
@@ -561,16 +562,16 @@
     return Math.hypot(px0 - (x0 + t * dx), py0 - (y0 + t * dy));
   }
   function tryCut(x0, y0, x1, y1){
-    var len = Math.hypot(x1 - x0, y1 - y0); if(len < 2) return;
+    var len = Math.hypot(x1 - x0, y1 - y0), ux = len > .5 ? (x1 - x0) / len : 1, uy = len > .5 ? (y1 - y0) / len : 0;
     for(var n = items.length - 1; n >= 0; n--){
       var o = items[n], r = Math.max(o.sp.w, o.sp.h) / 2;
       if(segDist(o.x, o.y, x0, y0, x1, y1) > r * .85) continue;
       items.splice(n, 1);
-      var ca = Math.cos(o.ang), sa = Math.sin(o.ang), off = o.sp.w / 4, nx = -(y1 - y0) / len, ny = (x1 - x0) / len;
+      var ca = Math.cos(o.ang), sa = Math.sin(o.ang), off = o.sp.w / 4, nx = -uy, ny = ux;
       [true, false].forEach(function(left){
         var s = left ? -1 : 1;
         pieces.push({ img: half(o.sp, left), x: o.x + s * off * ca, y: o.y + s * off * sa, ang: o.ang,
-          vx: s * (1.2 + Math.random()) * ca + nx * s * .6 + (x1 - x0) / len * .8, vy: -1.8 - Math.random() * 1.5 + s * sa,
+          vx: s * (1.2 + Math.random()) * ca + nx * s * .6 + ux * .8, vy: -1.8 - Math.random() * 1.5 + s * sa,
           va: s * (.12 + Math.random() * .1), age: 0, life: 60 });
       });
       burst(o.x, o.y, 26, 3.6);
@@ -712,7 +713,7 @@
     while(trail.length && now - trail[0].t > 520) trail.shift();
     for(n = items.length - 1; n >= 0; n--){                            // tárgyak
       p = items[n]; stepBody(p);
-      if(p.rest && now - p.restAt > p.ttl){ burst(p.x, p.y, 12, 2); items.splice(n, 1); continue; }
+      if(p.y - p.R > H + 4){ items.splice(n, 1); continue; }           // kiesett a kép aljáról
       drawImg(p.img, p.x, p.y, p.ang);
     }
     for(n = pieces.length - 1; n >= 0; n--){                           // kettévágott darabok
@@ -727,9 +728,9 @@
       a = 1 - p.age / p.life; px(p.x, p.y, p.c, a); px(p.x + 1, p.y, p.c, a); px(p.x, p.y + 1, p.c, a); px(p.x + 1, p.y + 1, p.c, a * .7);
     }
     g.globalAlpha = 1;
+    if(pressed && inside) tryCut(mx, my, mx, my);                      // amíg nyomva a gomb, a penge mindig vág (mozgás nélkül is)
     if(inside) drawSword(mx, my);
-    var busy = inside || sparks.length || trail.length || pieces.length || (fall && !fall.done) ||
-      items.some(function(o){ return !o.done || now - o.restAt > o.ttl; });
+    var busy = inside || sparks.length || trail.length || pieces.length || (fall && !fall.done) || items.length;
     if(busy) requestAnimationFrame(frame); else running = false;
   }
   function kick(){ if(!running){ running = true; requestAnimationFrame(frame); } }
@@ -776,6 +777,7 @@
   body.addEventListener('pointerdown', function(e){                    // kattintás / érintés: nagy vágás + szikraeső
     if(onLink(e)) return;
     if(e.pointerType === 'mouse' && e.button !== 0) return;
+    if(e.pointerType === 'mouse') e.preventDefault();                  // ne induljon szövegkijelölés / húzás, ami megszakítaná a vágást
     track(e); pressed = true;
     if(e.pointerType === 'touch'){ inside = true; lastX = mx; lastY = my; pvx = pvy = 0; body.classList.add('sword');
       if(fall){ burst(fall.x, fall.y, 14, 2.6); fall = null; } }
